@@ -75,6 +75,7 @@ export const ExamPage: React.FC = () => {
   // 考试进行态
   const [examQuestions, setExamQuestions] = useState<Question[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [examDir, setExamDir] = useState<'next' | 'prev' | 'none'>('none');
   const [states, setStates] = useState<Record<string, QuestionAnswerState>>({});
   const [flaggedIds, setFlaggedIds] = useState<Set<string>>(new Set());
   const [remainingSec, setRemainingSec] = useState(0);
@@ -112,6 +113,7 @@ export const ExamPage: React.FC = () => {
     const picked = shuffle(matchingPool).slice(0, Math.min(targetCount, matchingPool.length));
     setExamQuestions(picked);
     setCurrentIndex(0);
+    setExamDir('none');
     setStates({});
     setFlaggedIds(new Set());
     setRemainingSec(timeLimitMin * 60);
@@ -203,8 +205,14 @@ export const ExamPage: React.FC = () => {
       const target = e.target as HTMLElement | null;
       if (target && ['INPUT', 'TEXTAREA'].includes(target.tagName)) return;
       const k = e.key.toLowerCase();
-      if (e.key === 'ArrowLeft') setCurrentIndex((i) => Math.max(0, i - 1));
-      if (e.key === 'ArrowRight') setCurrentIndex((i) => Math.min(examQuestions.length - 1, i + 1));
+      if (e.key === 'ArrowLeft') {
+        setExamDir('prev');
+        setCurrentIndex((i) => Math.max(0, i - 1));
+      }
+      if (e.key === 'ArrowRight') {
+        setExamDir('next');
+        setCurrentIndex((i) => Math.min(examQuestions.length - 1, i + 1));
+      }
       if (k === 'f') {
         setFlaggedIds((prev) => {
           const next = new Set(prev);
@@ -480,28 +488,36 @@ export const ExamPage: React.FC = () => {
         </div>
 
         <div className="flex gap-6 items-start">
-          <div className="flex-1 min-w-0 space-y-4">
-            <QuestionCard
-              question={curQ}
-              index={currentIndex}
-              total={examQuestions.length}
-              mode="exam"
-              answerState={curSt}
-              onUpdateState={(next) => setStates((prev) => ({ ...prev, [curQ.id]: next }))}
-              flagged={flaggedIds.has(curQ.id)}
-              onToggleFlag={() =>
-                setFlaggedIds((prev) => {
-                  const next = new Set(prev);
-                  if (next.has(curQ.id)) next.delete(curQ.id);
-                  else next.add(curQ.id);
-                  return next;
-                })
-              }
-            />
+          <div className="flex-1 min-w-0 space-y-4 overflow-x-hidden">
+            <div
+              key={`${curQ.id}-${currentIndex}`}
+              className={examDir === 'next' ? 'animate-q-next' : examDir === 'prev' ? 'animate-q-prev' : ''}
+            >
+              <QuestionCard
+                question={curQ}
+                index={currentIndex}
+                total={examQuestions.length}
+                mode="exam"
+                answerState={curSt}
+                onUpdateState={(next) => setStates((prev) => ({ ...prev, [curQ.id]: next }))}
+                flagged={flaggedIds.has(curQ.id)}
+                onToggleFlag={() =>
+                  setFlaggedIds((prev) => {
+                    const next = new Set(prev);
+                    if (next.has(curQ.id)) next.delete(curQ.id);
+                    else next.add(curQ.id);
+                    return next;
+                  })
+                }
+              />
+            </div>
 
             <div className="flex items-center justify-between pt-1">
               <button
-                onClick={() => setCurrentIndex((i) => Math.max(0, i - 1))}
+                onClick={() => {
+                  setExamDir('prev');
+                  setCurrentIndex((i) => Math.max(0, i - 1));
+                }}
                 disabled={currentIndex === 0}
                 className="option-press flex items-center gap-1 px-4 py-2.5 rounded-xl bg-[var(--surface)] border border-[var(--border)] disabled:opacity-40 text-[13.5px] font-medium cursor-pointer"
               >
@@ -511,7 +527,10 @@ export const ExamPage: React.FC = () => {
 
               {currentIndex < examQuestions.length - 1 ? (
                 <button
-                  onClick={() => setCurrentIndex((i) => i + 1)}
+                  onClick={() => {
+                    setExamDir('next');
+                    setCurrentIndex((i) => i + 1);
+                  }}
                   className="option-press flex items-center gap-1 px-5 py-2.5 rounded-xl bg-[var(--brand)] text-white text-[13.5px] font-medium cursor-pointer"
                 >
                   <span>下一题</span>

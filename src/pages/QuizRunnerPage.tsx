@@ -15,6 +15,7 @@ import { useAppState } from '../hooks/useAppState';
 import { QuestionCard, type QuestionAnswerState } from '../components/QuestionCard';
 import { AnswerSheetPanel } from '../components/AnswerSheetPanel';
 import { gradeObjectiveQuestion } from '../services/storage';
+import type { Question } from '../types/quiz';
 
 const EMPTY_STATE: QuestionAnswerState = {
   submitted: false,
@@ -23,6 +24,14 @@ const EMPTY_STATE: QuestionAnswerState = {
   blankInputs: [],
   revealedSubjective: false,
 };
+
+interface LeavingCard {
+  question: Question;
+  index: number;
+  state: QuestionAnswerState;
+  dir: 'next' | 'prev';
+  key: string;
+}
 
 export const QuizRunnerPage: React.FC = () => {
   const {
@@ -38,7 +47,8 @@ export const QuizRunnerPage: React.FC = () => {
   } = useAppState();
 
   const [currentIndex, setCurrentIndex] = useState(session?.initialIndex || 0);
-  const [navDir, setNavDir] = useState<'next' | 'prev'>('next');
+  const [navDir, setNavDir] = useState<'next' | 'prev' | 'none'>('none');
+  const [leaving, setLeaving] = useState<LeavingCard | null>(null);
   const [states, setStates] = useState<Record<string, QuestionAnswerState>>({});
   const [mode, setMode] = useState<'practice' | 'recite' | 'wrong_redo' | 'daily'>(
     session?.mode || 'practice'
@@ -46,8 +56,18 @@ export const QuizRunnerPage: React.FC = () => {
   const [rightOpen, setRightOpen] = useState(true);
   const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
 
-  const touchStart = useRef<{ x: number; y: number } | null>(null);
+  // 实时跟手滑动拖拽状态
+  const [dragX, setDragX] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const touchRef = useRef<{
+    startX: number;
+    startY: number;
+    startTime: number;
+    lockedAxis: 'x' | 'y' | null;
+  } | null>(null);
+
   const autoTimerRef = useRef<number | null>(null);
+  const leaveTimerRef = useRef<number | null>(null);
 
   const sessionQuestions = useMemo(() => {
     if (!session) return [];
@@ -68,9 +88,13 @@ export const QuizRunnerPage: React.FC = () => {
     }
   };
 
-  useEffect(() => () => clearAutoTimer(), []);
+  useEffect(() => {
+    return () => {
+      clearAutoTimer();
+      if (leaveTimerRef.current !== null) window.clearTimeout(leaveTimerRef.current);
+    };
+  }, []);
 
-  // 记录上次做到哪一题，首页「继续上次练习」可无缝恢复
   useEffect(() => {
     updateSessionIndex(currentIndex);
   }, [currentIndex, updateSessionIndex]);
@@ -80,11 +104,28 @@ export const QuizRunnerPage: React.FC = () => {
       clearAutoTimer();
       const clamped = Math.max(0, Math.min(sessionQuestions.length - 1, nextIdx));
       if (clamped === currentIndex) return;
-      setNavDir(clamped > currentIndex ? 'next' : 'prev');
+
+      const dir: 'next' | 'prev' = clamped > currentIndex ? 'next' : 'prev';
+      const oldQ = sessionQuestions[currentIndex];
+      if (oldQ) {
+        setLeaving({
+          question: oldQ,
+          index: currentIndex,
+          state: states[oldQ.id] || EMPTY_STATE,
+          dir,
+          key: `leave-${oldQ.id}-${Date.now()}`,
+        });
+        if (leaveTimerRef.current !== null) window.clearTimeout(leaveTimerRef.current);
+        leaveTimerRef.current = window.setTimeout(() => setLeaving(null), 320);
+      }
+
+      setDragX(0);
+      setIsDragging(false);
+      setNavDir(dir);
       setCurrentIndex(clamped);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
-    [currentIndex, sessionQuestions.length]
+    [currentIndex, sessionQuestions, states]
   );
 
   const goPrev = useCallback(() => {
@@ -108,7 +149,6 @@ export const QuizRunnerPage: React.FC = () => {
       if (!currentQuestion) return;
       recordAnswer(currentQuestion.id, isCorrect, { isReview: mode === 'wrong_redo' });
 
-      // 答对后温和停顿 0.65s 展示正确反馈，再平滑滑入下一题
       if (
         isCorrect &&
         userData.preferences.autoAdvance &&
@@ -117,13 +157,11 @@ export const QuizRunnerPage: React.FC = () => {
       ) {
         clearAutoTimer();
         autoTimerRef.current = window.setTimeout(() => {
-          setNavDir('next');
-          setCurrentIndex((i) => Math.min(sessionQuestions.length - 1, i + 1));
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }, 650);
+          jumpToIndex(currentIndex + 1);
+        }, 680);
       }
     },
-    [currentQuestion, mode, recordAnswer, userData.preferences.autoAdvance, currentIndex, sessionQuestions.length]
+    [currentQuestion, mode, recordAnswer, userData.preferences.autoAdvance, currentIndex, sessionQuestions.length, jumpToIndex]
   );
 
   const cycleFontScale = () => {
@@ -223,21 +261,74 @@ export const QuizRunnerPage: React.FC = () => {
   const doneInSession = Object.values(states).filter((s) => s.submitted).length;
   const correctInSession = Object.values(states).filter((s) => s.submitted && s.isCorrect).length;
 
+  // 实时跟手卡片划过手势
   const handleTouchStart = (e: React.TouchEvent) => {
     if (e.touches.length !== 1) return;
-    touchStart.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    const tag = (e.target as HTMLElement)?.tagName;
+    if (tag && ['INPUT', 'TEXTAREA'].includes(tag)) return;
+    touchRef.current = {
+      startX: e.touches[0].clientX,
+      startY: e.touches[0].clientY,
+      startTime: Date.now(),
+      lockedAxis: null,
+    };
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    const t = touchRef.current;
+    if (!t || e.touches.length !== 1) return;
+    const dx = e.touches[0].clientX - t.startX;
+    const dy = e.touches[0].clientY - t.startY;
+
+    if (!t.lockedAxis) {
+      if (Math.abs(dx) > 10 || Math.abs(dy) > 10) {
+        t.lockedAxis = Math.abs(dx) > Math.abs(dy) * 1.15 ? 'x' : 'y';
+      }
+    }
+    if (t.lockedAxis !== 'x') return;
+
+    // 边界橡皮筋阻尼（第一题向右拖或最后一题向左拖时有柔和阻力）
+    const atStart = currentIndex === 0 && dx > 0;
+    const atEnd = currentIndex === sessionQuestions.length - 1 && dx < 0;
+    const damped = atStart || atEnd ? dx * 0.24 : dx * 0.85;
+    setIsDragging(true);
+    setDragX(damped);
   };
 
   const handleTouchEnd = (e: React.TouchEvent) => {
-    if (!touchStart.current || e.changedTouches.length !== 1) return;
-    const dx = e.changedTouches[0].clientX - touchStart.current.x;
-    const dy = e.changedTouches[0].clientY - touchStart.current.y;
-    touchStart.current = null;
-    if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-      if (dx < 0) goNext();
-      else goPrev();
+    const t = touchRef.current;
+    touchRef.current = null;
+    if (!t || t.lockedAxis !== 'x') {
+      setIsDragging(false);
+      setDragX(0);
+      return;
+    }
+
+    const dx = e.changedTouches[0].clientX - t.startX;
+    const dt = Math.max(1, Date.now() - t.startTime);
+    const velocity = Math.abs(dx) / dt; // px/ms
+
+    const shouldAdvance = (Math.abs(dx) > 62 || (Math.abs(dx) > 32 && velocity > 0.35));
+    setIsDragging(false);
+
+    if (shouldAdvance && dx < 0 && currentIndex < sessionQuestions.length - 1) {
+      jumpToIndex(currentIndex + 1);
+    } else if (shouldAdvance && dx > 0 && currentIndex > 0) {
+      jumpToIndex(currentIndex - 1);
+    } else {
+      // 未达切题阈值，平滑弹回原位
+      setDragX(0);
     }
   };
+
+  const dragStyle: React.CSSProperties =
+    isDragging || dragX !== 0
+      ? {
+          transform: `translate3d(${dragX}px, 0, 0) rotate(${(dragX * 0.014).toFixed(2)}deg)`,
+          opacity: Math.max(0.76, 1 - Math.abs(dragX) / 560),
+          transition: isDragging ? 'none' : 'transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease',
+        }
+      : {};
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg)] overflow-x-hidden">
@@ -265,7 +356,6 @@ export const QuizRunnerPage: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
-            {/* 字号 A-/A+ 循环切换 */}
             <button
               onClick={cycleFontScale}
               className="option-press px-2.5 py-1.5 rounded-xl bg-[var(--bg)] hover:bg-[var(--bg-subtle)] border border-[var(--border)] text-[12px] font-semibold text-[var(--text-secondary)] cursor-pointer"
@@ -274,12 +364,11 @@ export const QuizRunnerPage: React.FC = () => {
               {userData.preferences.fontScale === 'sm' ? 'A-' : userData.preferences.fontScale === 'lg' ? 'A+' : 'A'}
             </button>
 
-            {/* 答对自动下一题快捷开关 */}
             <button
               onClick={() => {
                 const next = !userData.preferences.autoAdvance;
                 updatePreferences({ autoAdvance: next });
-                showToast(next ? '已开启「答对自动丝滑下一题」' : '已关闭自动切题', 'neutral');
+                showToast(next ? '已开启「答对自动丝滑划入下一题」' : '已关闭自动切题', 'neutral');
               }}
               className={`option-press p-1.5 rounded-xl border cursor-pointer ${
                 userData.preferences.autoAdvance
@@ -291,7 +380,6 @@ export const QuizRunnerPage: React.FC = () => {
               <Zap className="w-4 h-4" />
             </button>
 
-            {/* 刷题 / 背题切换 */}
             <button
               onClick={() => setMode((m) => (m === 'recite' ? 'practice' : 'recite'))}
               className={`option-press flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl text-[12px] sm:text-[12.5px] font-medium border cursor-pointer ${
@@ -304,7 +392,6 @@ export const QuizRunnerPage: React.FC = () => {
               <span className="hidden sm:inline">{mode === 'recite' ? '背题中' : '背题模式'}</span>
             </button>
 
-            {/* 手机答题卡 */}
             <button
               onClick={() => setMobileSheetOpen(true)}
               className="lg:hidden option-press flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[var(--bg)] border border-[var(--border)] text-[12px] text-[var(--text-secondary)]"
@@ -315,7 +402,6 @@ export const QuizRunnerPage: React.FC = () => {
               </span>
             </button>
 
-            {/* PC 右侧栏折叠 */}
             <button
               onClick={() => setRightOpen((v) => !v)}
               className="hidden lg:flex option-press items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--bg)] hover:bg-[var(--bg-subtle)] border border-[var(--border)] text-[12.5px] text-[var(--text-secondary)] cursor-pointer"
@@ -326,7 +412,6 @@ export const QuizRunnerPage: React.FC = () => {
           </div>
         </div>
 
-        {/* 纤细平滑进度条 */}
         <div className="h-[3px] bg-[var(--bg-subtle)] w-full">
           <div
             className="h-full bg-[var(--brand)] transition-all duration-500 ease-out"
@@ -335,11 +420,12 @@ export const QuizRunnerPage: React.FC = () => {
         </div>
       </header>
 
-      {/* 主体 */}
+      {/* 主体：双卡片划过舞台 */}
       <div className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex gap-6 items-start">
         <div
-          className="flex-1 min-w-0 max-w-3xl mx-auto w-full pb-24 lg:pb-8"
+          className="flex-1 min-w-0 max-w-3xl mx-auto w-full pb-28 lg:pb-8"
           onTouchStart={handleTouchStart}
+          onTouchMove={handleTouchMove}
           onTouchEnd={handleTouchEnd}
         >
           {doneInSession > 0 && mode !== 'recite' && (
@@ -354,20 +440,52 @@ export const QuizRunnerPage: React.FC = () => {
             </div>
           )}
 
-          {/* 方向感知丝滑切题容器 */}
-          <div
-            key={`${currentQuestion.id}-${currentIndex}`}
-            className={navDir === 'next' ? 'animate-q-next' : 'animate-q-prev'}
-          >
-            <QuestionCard
-              question={currentQuestion}
-              index={currentIndex}
-              total={sessionQuestions.length}
-              mode={mode}
-              answerState={currentState}
-              onUpdateState={updateCurrentState}
-              onCommittedResult={handleCommitted}
-            />
+          {/* 卡片划过叠层舞台：旧卡划出 + 新卡同步划入 + 实时跟手拖拽 */}
+          <div className="relative">
+            {/* 正在划出的旧卡片 */}
+            {leaving && (
+              <div
+                key={leaving.key}
+                className={`pointer-events-none absolute inset-x-0 top-0 z-10 ${
+                  leaving.dir === 'next' ? 'animate-q-leave-next' : 'animate-q-leave-prev'
+                }`}
+                aria-hidden="true"
+              >
+                <QuestionCard
+                  question={leaving.question}
+                  index={leaving.index}
+                  total={sessionQuestions.length}
+                  mode={mode}
+                  answerState={leaving.state}
+                  onUpdateState={() => {}}
+                  showExplanationInline={false}
+                />
+              </div>
+            )}
+
+            {/* 当前主卡片（带跟手拖拽 + 划入过渡） */}
+            <div style={dragStyle}>
+              <div
+                key={`${currentQuestion.id}-${currentIndex}`}
+                className={
+                  navDir === 'next'
+                    ? 'animate-q-next'
+                    : navDir === 'prev'
+                      ? 'animate-q-prev'
+                      : ''
+                }
+              >
+                <QuestionCard
+                  question={currentQuestion}
+                  index={currentIndex}
+                  total={sessionQuestions.length}
+                  mode={mode}
+                  answerState={currentState}
+                  onUpdateState={updateCurrentState}
+                  onCommittedResult={handleCommitted}
+                />
+              </div>
+            </div>
           </div>
 
           {/* PC 底部翻页 */}
@@ -382,7 +500,7 @@ export const QuizRunnerPage: React.FC = () => {
             </button>
 
             <span className="text-[12.5px] text-[var(--text-muted)]">
-              键盘 A–E 选答案 · Enter / Space 下一题 · S 收藏
+              键盘 A–E 选答案 · Enter / Space 卡片划入下一题 · S 收藏
             </span>
 
             <button
@@ -407,29 +525,32 @@ export const QuizRunnerPage: React.FC = () => {
         )}
       </div>
 
-      {/* 手机 / 平板底部切题栏 */}
-      <footer className="lg:hidden fixed bottom-0 inset-x-0 z-30 safe-bottom bg-[var(--surface)]/94 backdrop-blur-lg border-t border-[var(--border)] px-4 py-2.5">
-        <div className="flex items-center justify-between gap-3 max-w-xl mx-auto">
+      {/* 手机 / 平板悬浮微磨砂切题栏 */}
+      <div className="lg:hidden fixed bottom-0 inset-x-0 z-30 pointer-events-none px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <footer
+          className="pointer-events-auto max-w-md mx-auto rounded-[24px] bg-[var(--surface)]/88 backdrop-blur-xl border border-[var(--border)] px-3 py-2 flex items-center justify-between gap-2"
+          style={{ boxShadow: 'var(--shadow-float)' }}
+        >
           <button
             onClick={goPrev}
             disabled={currentIndex === 0}
-            className="option-press flex items-center gap-1 px-4 py-2.5 rounded-xl bg-[var(--bg)] border border-[var(--border)] disabled:opacity-35 text-[13.5px] font-medium"
+            className="option-press flex items-center gap-1 px-3.5 py-2 rounded-2xl bg-[var(--bg)] border border-[var(--border)] disabled:opacity-35 text-[13.5px] font-medium"
           >
             <ChevronLeft className="w-4 h-4" />
             <span>上一题</span>
           </button>
 
-          <span className="text-[12px] text-[var(--text-muted)]">左右滑丝滑切题</span>
+          <span className="text-[12px] text-[var(--text-muted)]">← 跟手划过切题 →</span>
 
           <button
             onClick={currentIndex === sessionQuestions.length - 1 ? closeSession : goNext}
-            className="option-press flex items-center gap-1 px-4 py-2.5 rounded-xl bg-[var(--brand)] text-white text-[13.5px] font-medium"
+            className="option-press flex items-center gap-1 px-4 py-2 rounded-2xl bg-[var(--brand)] text-white text-[13.5px] font-medium"
           >
             <span>{currentIndex === sessionQuestions.length - 1 ? '完成' : '下一题'}</span>
             <ChevronRight className="w-4 h-4" />
           </button>
-        </div>
-      </footer>
+        </footer>
+      </div>
 
       {mobileSheetOpen && (
         <div

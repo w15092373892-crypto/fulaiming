@@ -16,6 +16,8 @@ import { gradeBlankAnswers, gradeObjectiveQuestion } from '../services/storage';
 import { useAppState } from '../hooks/useAppState';
 import { PathologyImageViewer } from './PathologyImageViewer';
 import { StructuredExplanation } from './StructuredExplanation';
+import { CHRISTMAS_CORRECT_PRAISES } from './ChristmasEffects';
+import { isChristmasSeason } from '../hooks/useTheme';
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
 
@@ -483,7 +485,9 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
             {answerState.isCorrect ? <CheckCircle2 className="w-4 h-4" /> : <XCircle className="w-4 h-4" />}
             <span>
               {answerState.isCorrect
-                ? '回答正确，记忆非常稳固！'
+                ? (isChristmasSeason() || document.documentElement.getAttribute('data-theme')?.startsWith('xmas'))
+                  ? CHRISTMAS_CORRECT_PRAISES[index % CHRISTMAS_CORRECT_PRAISES.length]
+                  : '回答正确，记忆非常稳固！'
                 : '答错啦，已自动归入错题本并展开核心解析。'}
             </span>
           </span>

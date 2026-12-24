@@ -1,23 +1,44 @@
-import React from 'react';
+import React, { useRef } from 'react';
 
 interface BrandLogoProps {
   size?: 'sm' | 'md' | 'lg';
   showText?: boolean;
   subtitle?: string;
+  onSecretEasterEgg?: () => void;
 }
 
 export const BrandLogo: React.FC<BrandLogoProps> = ({
   size = 'md',
   showText = true,
   subtitle = 'Naifrog Studio',
+  onSecretEasterEgg,
 }) => {
+  const tapRef = useRef<{ count: number; last: number }>({ count: 0, last: 0 });
   const dims =
     size === 'sm' ? 'w-9 h-9 rounded-xl' : size === 'lg' ? 'w-14 h-14 rounded-[18px]' : 'w-11 h-11 rounded-2xl';
 
+  const handleTap = () => {
+    if (!onSecretEasterEgg) return;
+    const now = Date.now();
+    if (now - tapRef.current.last > 1400) {
+      tapRef.current = { count: 1, last: now };
+    } else {
+      tapRef.current = { count: tapRef.current.count + 1, last: now };
+    }
+    if (tapRef.current.count >= 5) {
+      tapRef.current = { count: 0, last: 0 };
+      onSecretEasterEgg();
+    }
+  };
+
   return (
-    <div className="flex items-center gap-3 select-none">
+    <div
+      onClick={handleTap}
+      className={`flex items-center gap-3 select-none ${onSecretEasterEgg ? 'cursor-pointer' : ''}`}
+      title={onSecretEasterEgg ? '连点 5 次萌犬有平安夜惊喜哦 🎄' : undefined}
+    >
       <div
-        className={`relative shrink-0 overflow-hidden logo-aura border border-white/70 dark:border-white/15 ${dims}`}
+        className={`relative shrink-0 overflow-hidden logo-aura border border-white/75 dark:border-white/15 transition-transform active:scale-95 ${dims}`}
       >
         <img
           src="./app-icon.jpg"
@@ -28,7 +49,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
         <div
           className="pointer-events-none absolute inset-0 rounded-[inherit]"
           style={{
-            background: 'linear-gradient(145deg, rgba(255,255,255,0.24) 0%, rgba(255,255,255,0) 48%)',
+            background: 'linear-gradient(145deg, rgba(255,255,255,0.26) 0%, rgba(255,255,255,0) 48%)',
           }}
         />
       </div>

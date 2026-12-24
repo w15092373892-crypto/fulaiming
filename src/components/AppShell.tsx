@@ -9,6 +9,7 @@ import {
   Palette,
   User,
   Flame,
+  Snowflake,
 } from 'lucide-react';
 import type { NavTab } from '../types/quiz';
 import { BrandLogo } from './BrandLogo';
@@ -18,6 +19,9 @@ import type { ThemeMeta } from '../hooks/useTheme';
 interface AppShellProps {
   currentTheme: ThemeMeta;
   onCycleTheme: () => void;
+  snowEnabled: boolean;
+  onToggleSnow: () => void;
+  onLogoEasterEgg: () => void;
   children: React.ReactNode;
 }
 
@@ -31,7 +35,6 @@ const SIDEBAR_ITEMS: Array<{ id: NavTab; label: string; icon: React.FC<{ classNa
   { id: 'me', label: '我的与皮肤', icon: User },
 ];
 
-// 手机端精简为 4 个清爽主导航：首页 / 刷题 / 错题 / 我的
 const MOBILE_ITEMS: Array<{ id: NavTab; label: string; icon: React.FC<{ className?: string }> }> = [
   { id: 'home', label: '首页', icon: Home },
   { id: 'practice', label: '刷题', icon: BookOpenCheck },
@@ -39,16 +42,27 @@ const MOBILE_ITEMS: Array<{ id: NavTab; label: string; icon: React.FC<{ classNam
   { id: 'me', label: '我的', icon: User },
 ];
 
-export const AppShell: React.FC<AppShellProps> = ({ currentTheme, onCycleTheme, children }) => {
+export const AppShell: React.FC<AppShellProps> = ({
+  currentTheme,
+  onCycleTheme,
+  snowEnabled,
+  onToggleSnow,
+  onLogoEasterEgg,
+  children,
+}) => {
   const { activeTab, setActiveTab, activeWrongIds, dueReviewIds, streakDays, todayCount } = useAppState();
 
   return (
     <div className="min-h-screen flex flex-col md:flex-row bg-[var(--bg)] text-[var(--text-primary)]">
       {/* PC & 平板左侧固定导航栏 */}
-      <aside className="hidden md:flex md:flex-col md:w-64 lg:w-[268px] shrink-0 border-r border-[var(--border)] bg-[var(--surface)]/85 backdrop-blur-md sticky top-0 h-screen px-4 py-6 justify-between">
+      <aside className="hidden md:flex md:flex-col md:w-64 lg:w-[272px] shrink-0 border-r border-[var(--border)] bg-[var(--surface)]/85 backdrop-blur-md sticky top-0 h-screen px-4 py-6 justify-between">
         <div className="space-y-6">
           <div className="px-2">
-            <BrandLogo size="md" subtitle="温润多主题 · 医学智能刷题" />
+            <BrandLogo
+              size="md"
+              subtitle="14套皮肤 · 平安夜彩蛋版"
+              onSecretEasterEgg={onLogoEasterEgg}
+            />
           </div>
 
           <nav className="space-y-1">
@@ -93,7 +107,7 @@ export const AppShell: React.FC<AppShellProps> = ({ currentTheme, onCycleTheme, 
           </nav>
         </div>
 
-        {/* 底部今日轻卡片 + 一键切皮肤 */}
+        {/* 底部今日轻卡片 + 一键换肤 & 飘雪开关 */}
         <div className="space-y-2.5 pt-4 border-t border-[var(--border)]">
           <div className="px-3.5 py-3 rounded-2xl bg-[var(--bg)] border border-[var(--border)] flex items-center justify-between">
             <div>
@@ -108,31 +122,57 @@ export const AppShell: React.FC<AppShellProps> = ({ currentTheme, onCycleTheme, 
             </div>
           </div>
 
-          <button
-            onClick={onCycleTheme}
-            className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl border border-[var(--border)] hover:bg-[var(--bg-subtle)] text-[13px] text-[var(--text-secondary)] transition-colors cursor-pointer"
-            title="点击循环切换 8 套主题皮肤，更多皮肤可在「我的与皮肤」挑选"
-          >
-            <span className="flex items-center gap-2.5 min-w-0">
-              <span
-                className="w-3.5 h-3.5 rounded-full border border-black/10 shrink-0"
-                style={{ backgroundColor: currentTheme.accentPreview }}
-              />
-              <span className="truncate">{currentTheme.name}</span>
-            </span>
-            <span className="text-[11px] text-[var(--text-muted)] shrink-0 ml-1">换肤</span>
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={onCycleTheme}
+              className="flex-1 min-w-0 flex items-center justify-between px-3 py-2.5 rounded-2xl border border-[var(--border)] hover:bg-[var(--bg-subtle)] text-[12.5px] text-[var(--text-secondary)] transition-colors cursor-pointer"
+              title="循环切换 14 套皮肤"
+            >
+              <span className="flex items-center gap-2 min-w-0">
+                <span
+                  className="w-3.5 h-3.5 rounded-full border border-black/10 shrink-0"
+                  style={{ backgroundColor: currentTheme.accentPreview }}
+                />
+                <span className="truncate">{currentTheme.name}</span>
+              </span>
+              <span className="text-[11px] text-[var(--text-muted)] shrink-0 ml-1">换肤</span>
+            </button>
+
+            <button
+              onClick={onToggleSnow}
+              className={`p-2.5 rounded-2xl border transition-colors cursor-pointer ${
+                snowEnabled
+                  ? 'bg-[var(--brand-soft)] border-[var(--brand-border)] text-[var(--brand)]'
+                  : 'border-[var(--border)] text-[var(--text-muted)] hover:bg-[var(--bg-subtle)]'
+              }`}
+              title={snowEnabled ? '关闭圣诞飘雪' : '开启圣诞飘雪'}
+            >
+              <Snowflake className="w-4 h-4" />
+            </button>
+          </div>
         </div>
       </aside>
 
-      {/* 手机端顶部极简栏 */}
-      <header className="md:hidden sticky top-0 z-30 safe-top bg-[var(--bg)]/88 backdrop-blur-md border-b border-[var(--border)] px-4 py-2.5 flex items-center justify-between">
-        <BrandLogo size="sm" subtitle="多科目 · 8套护眼皮肤" />
+      {/* 手机端顶部极简微磨砂栏 */}
+      <header className="md:hidden sticky top-0 z-30 safe-top bg-[var(--bg)]/86 backdrop-blur-lg border-b border-[var(--border)]/80 px-4 py-2.5 flex items-center justify-between">
+        <BrandLogo
+          size="sm"
+          subtitle="双科目 · 14套皮肤"
+          onSecretEasterEgg={onLogoEasterEgg}
+        />
         <div className="flex items-center gap-1.5">
-          <div className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-[var(--amber-soft)] text-[var(--amber)] text-[12px] font-semibold">
-            <Flame className="w-3.5 h-3.5" />
-            <span>{streakDays}天</span>
-          </div>
+          <button
+            onClick={onToggleSnow}
+            className={`p-2 rounded-xl border transition-colors ${
+              snowEnabled
+                ? 'bg-[var(--brand-soft)] border-[var(--brand-border)] text-[var(--brand)]'
+                : 'bg-[var(--surface)] border-[var(--border)] text-[var(--text-muted)]'
+            }`}
+            aria-label="切换飘雪"
+            title="飘雪特效开关"
+          >
+            <Snowflake className="w-4 h-4" />
+          </button>
           <button
             onClick={() => setActiveTab('download')}
             className={`p-2 rounded-xl border ${
@@ -156,45 +196,46 @@ export const AppShell: React.FC<AppShellProps> = ({ currentTheme, onCycleTheme, 
         </div>
       </header>
 
-      {/* 主内容区 */}
-      <main className="flex-1 min-w-0 pb-24 md:pb-10">
+      {/* 主内容区（留出悬浮底栏呼吸空间） */}
+      <main className="flex-1 min-w-0 pb-28 md:pb-10">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-10 py-5 sm:py-8">
           {children}
         </div>
       </main>
 
-      {/* 手机端 4 栏清爽底部导航栏 */}
-      <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 safe-bottom bg-[var(--surface)]/92 backdrop-blur-lg border-t border-[var(--border)] px-3 pt-1.5">
-        <div className="grid grid-cols-4 gap-1">
-          {MOBILE_ITEMS.map((item) => {
-            const Icon = item.icon;
-            const active =
-              activeTab === item.id ||
-              (item.id === 'me' && (activeTab === 'exam' || activeTab === 'bank' || activeTab === 'download'));
-            return (
-              <button
-                key={item.id}
-                onClick={() => setActiveTab(item.id)}
-                className={`relative flex flex-col items-center justify-center py-1.5 rounded-2xl transition-colors ${
-                  active ? 'text-[var(--brand)]' : 'text-[var(--text-muted)]'
-                }`}
-              >
-                <div
-                  className={`px-3.5 py-1 rounded-2xl transition-colors ${
-                    active ? 'bg-[var(--brand-soft)]' : ''
+      {/* 手机端升级：悬浮微磨砂圆角岛（Floating Glass Dock） */}
+      <div className="md:hidden fixed bottom-0 inset-x-0 z-40 pointer-events-none px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <nav
+          className="pointer-events-auto max-w-md mx-auto rounded-[26px] bg-[var(--surface)]/86 backdrop-blur-xl border border-[var(--border)]/90 px-2.5 py-1.5"
+          style={{ boxShadow: 'var(--shadow-float)' }}
+        >
+          <div className="grid grid-cols-4 gap-1">
+            {MOBILE_ITEMS.map((item) => {
+              const Icon = item.icon;
+              const active =
+                activeTab === item.id ||
+                (item.id === 'me' && (activeTab === 'exam' || activeTab === 'bank' || activeTab === 'download'));
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => setActiveTab(item.id)}
+                  className={`relative flex flex-col items-center justify-center py-1.5 rounded-[20px] transition-all duration-200 ${
+                    active
+                      ? 'bg-[var(--brand-soft)] text-[var(--brand)]'
+                      : 'text-[var(--text-muted)]'
                   }`}
                 >
-                  <Icon className="w-[19px] h-[19px]" />
-                </div>
-                <span className="text-[11px] font-medium mt-0.5">{item.label}</span>
-                {item.id === 'review' && activeWrongIds.length > 0 && (
-                  <span className="absolute top-1.5 right-6 w-2 h-2 rounded-full bg-[var(--danger)]" />
-                )}
-              </button>
-            );
-          })}
-        </div>
-      </nav>
+                  <Icon className={`w-[19px] h-[19px] transition-transform ${active ? 'scale-105' : ''}`} />
+                  <span className="text-[11px] font-medium mt-0.5 leading-none">{item.label}</span>
+                  {item.id === 'review' && activeWrongIds.length > 0 && (
+                    <span className="absolute top-1.5 right-5 w-2 h-2 rounded-full bg-[var(--danger)] ring-2 ring-[var(--surface)]" />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </nav>
+      </div>
     </div>
   );
 };
