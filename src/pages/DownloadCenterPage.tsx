@@ -29,7 +29,10 @@ export const DownloadCenterPage: React.FC = () => {
   const [copied, setCopied] = useState(false);
   const [downloadingIos, setDownloadingIos] = useState(false);
 
-  const currentUrl = typeof window !== 'undefined' ? window.location.origin : '';
+  const currentUrl =
+    typeof window !== 'undefined'
+      ? `${window.location.origin}${window.location.pathname}`
+      : 'https://w15092373892-crypto.github.io/fulaiming/';
   const isLocalhost = /localhost|127\.0\.0\.1/.test(currentUrl);
 
   useEffect(() => {

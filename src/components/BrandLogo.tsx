@@ -20,7 +20,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
         className={`relative shrink-0 overflow-hidden logo-aura border border-white/70 dark:border-white/15 ${dims}`}
       >
         <img
-          src="/app-icon.jpg"
+          src="./app-icon.jpg"
           alt="病理刷刷乐 Logo"
           className="w-full h-full object-cover"
           draggable={false}

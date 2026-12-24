@@ -986,7 +986,7 @@
     "answerText": "D（暗红色淤血区与黄色脂肪变区相间）",
     "explanation": "槟榔肝为肝小叶中央淤血出血（暗红）与周边脂肪变（黄色）相间。",
     "swappableBlanks": false,
-    "image": "/slides/nutmeg-liver.svg",
+    "image": "./slides/nutmeg-liver.svg",
     "imageCaption": "慢性肝淤血（槟榔肝）切面模式图：肝小叶中央静脉与血窦暗红淤血，周边肝细胞黄色脂肪变性"
   },
   {
@@ -1492,7 +1492,7 @@
     "answerText": "B（边集→黏附→游出→趋化→吞噬）",
     "explanation": "白细胞渗出依次为边集（靠边）、黏附、游出（穿过血管壁）、趋化（定向迁移）、吞噬，是急性炎症的重要防御过程。",
     "swappableBlanks": false,
-    "image": "/slides/leukocyte-exudation.svg",
+    "image": "./slides/leukocyte-exudation.svg",
     "imageCaption": "急性炎症白细胞渗出五步法：边集 → 滚动与黏附 → 游出血管壁 → 趋化定向迁移 → 识别吞噬"
   },
   {
@@ -2426,7 +2426,7 @@
     "answerText": "第1空：溶解",
     "explanation": "坏死细胞核的变化为核固缩、核碎裂、核溶解。",
     "swappableBlanks": false,
-    "image": "/slides/necrosis-nuclei.svg",
+    "image": "./slides/necrosis-nuclei.svg",
     "imageCaption": "坏死细胞核三种典型改变示意图：核固缩（浓染皱缩）→ 核碎裂（崩解成碎片）→ 核溶解（染色质消失）"
   },
   {
@@ -2992,7 +2992,7 @@
     "answerText": "白色血栓主要由血小板、纤维素构成；混合血栓由血小板、纤维素及大量红细胞、少量白细胞组成；红色血栓为纤维素和大量红细胞；透明血栓主要由纤维素构成。",
     "explanation": null,
     "swappableBlanks": false,
-    "image": "/slides/thrombus-types.svg",
+    "image": "./slides/thrombus-types.svg",
     "imageCaption": "混合血栓结构解剖示意图：头部（白色血栓·血小板小梁）→ 体部（混合血栓·红白相间）→ 尾部（红色血栓）"
   },
   {

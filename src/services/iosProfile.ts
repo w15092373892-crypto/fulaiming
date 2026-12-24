@@ -35,7 +35,7 @@ function escapeXml(str: string): string {
 }
 
 export async function generateIosMobileConfig(targetUrl: string): Promise<string> {
-  const iconBase64 = await fetchIconAsBase64('/apple-touch-icon.png');
+  const iconBase64 = await fetchIconAsBase64('./apple-touch-icon.png');
   const clipUuid = uuid();
   const rootUuid = uuid();
   const safeUrl = escapeXml(targetUrl);
