@@ -1,0 +1,252 @@
+import type { QuestionType } from '../types/quiz';
+
+export interface ChapterMeta {
+  key: string;
+  shortNo: string;
+  name: string;
+  fullName: string;
+  description: string;
+  accentHue: string;
+}
+
+export const CHAPTERS_META: ChapterMeta[] = [
+  {
+    key: 'intro',
+    shortNo: '绪论',
+    name: '绪论',
+    fullName: '绪论 · 病理学概论与研究方法',
+    description: '病理学研究对象、活检与细胞学检查、健康与疾病概念',
+    accentHue: '#3D6B59',
+  },
+  {
+    key: 'injury',
+    shortNo: '第一章',
+    name: '细胞、组织的适应和损伤',
+    fullName: '第一章 · 细胞、组织的适应和损伤',
+    description: '萎缩、肥大、增生、化生、变性（水肿/脂变/玻变）与坏死、凋亡',
+    accentHue: '#4F7768',
+  },
+  {
+    key: 'repair',
+    shortNo: '第二章',
+    name: '损伤的修复',
+    fullName: '第二章 · 损伤的修复',
+    description: '再生能力分类、肉芽组织与机化、一期/二期创伤愈合与骨折愈合',
+    accentHue: '#5C7F70',
+  },
+  {
+    key: 'circulation',
+    shortNo: '第三章',
+    name: '局部血液循环障碍',
+    fullName: '第三章 · 局部血液循环障碍',
+    description: '充血与槟榔肝淤血、出血、血栓形成条件与结局、栓塞与梗死',
+    accentHue: '#6E7F69',
+  },
+  {
+    key: 'inflammation',
+    shortNo: '第四章',
+    name: '炎症',
+    fullName: '第四章 · 炎症',
+    description: '变质/渗出/增生、白细胞渗出顺序、渗出液与漏出液、脓肿与蜂窝织炎、肉芽肿',
+    accentHue: '#8D7356',
+  },
+  {
+    key: 'tumor',
+    shortNo: '第五章',
+    name: '肿瘤',
+    fullName: '第五章 · 肿瘤',
+    description: '异型性、良恶性鉴别、癌与肉瘤、癌前病变与原位癌、三大转移途径',
+    accentHue: '#7A6373',
+  },
+];
+
+export const CHAPTER_KEY_ALIAS: Record<string, string> = {
+  intro: 'intro',
+  ch1: 'injury',
+  injury: 'injury',
+  ch2: 'repair',
+  repair: 'repair',
+  ch3: 'circulation',
+  circulation: 'circulation',
+  ch4: 'inflammation',
+  inflammation: 'inflammation',
+  ch5: 'tumor',
+  tumor: 'tumor',
+};
+
+export function normalizeChapterKey(raw?: string): string {
+  if (!raw) return 'intro';
+  const k = raw.trim().toLowerCase();
+  return CHAPTER_KEY_ALIAS[k] || raw;
+}
+
+export function formatChapterLabel(ch: { shortNo: string; name: string }): string {
+  return ch.shortNo === ch.name ? ch.name : `${ch.shortNo} · ${ch.name}`;
+}
+
+export function getChapterMeta(key: string): ChapterMeta {
+  const norm = normalizeChapterKey(key);
+  return (
+    CHAPTERS_META.find((c) => c.key === norm) || {
+      key: norm,
+      shortNo: '扩展',
+      name: key || '扩展章节',
+      fullName: key || '扩展章节',
+      description: '自定义导入章节',
+      accentHue: '#3D6B59',
+    }
+  );
+}
+
+export const QUESTION_TYPE_LABELS: Record<QuestionType, string> = {
+  single: '单选题',
+  multiple: '多选题',
+  boolean: '判断题',
+  blank: '填空题',
+  term: '名词解释',
+  short: '简答题',
+  chapter_quiz: '随堂自查',
+};
+
+export const DEFAULT_TAGS = ['高频考点', '切片易混', '考前必看', '机制理解', '易错陷阱'];
+
+/** 解析区自动高亮的病理学核心考点关键词 */
+export const PATHOLOGY_HIGHLIGHT_TERMS = [
+  '凝固性坏死',
+  '液化性坏死',
+  '干酪样坏死',
+  '脂肪坏死',
+  '纤维素样坏死',
+  '干性坏疽',
+  '湿性坏疽',
+  '气性坏疽',
+  '核固缩',
+  '核碎裂',
+  '核溶解',
+  '细胞水肿',
+  '气球样变',
+  '脂肪变性',
+  '玻璃样变性',
+  '玻璃样变',
+  '鳞状上皮化生',
+  '肠上皮化生',
+  '萎缩',
+  '代偿性肥大',
+  '凋亡',
+  '永久性细胞',
+  '稳定细胞',
+  '不稳定细胞',
+  '肉芽组织',
+  '一期愈合',
+  '二期愈合',
+  '机化',
+  '再通',
+  '槟榔肝',
+  '肺淤血',
+  '肝淤血',
+  '心血管内皮细胞损伤',
+  '内皮损伤',
+  '白色血栓',
+  '混合血栓',
+  '红色血栓',
+  '透明血栓',
+  '脂肪栓塞',
+  '羊水栓塞',
+  '贫血性梗死',
+  '出血性梗死',
+  '变质',
+  '渗出',
+  '增生',
+  '中性粒细胞',
+  '巨噬细胞',
+  '淋巴细胞',
+  '浆细胞',
+  '渗出液',
+  '漏出液',
+  '假膜',
+  '纤维素性炎',
+  '化脓性炎',
+  '浆液性炎',
+  '出血性炎',
+  '蜂窝织炎',
+  '脓肿',
+  '肉芽肿性炎',
+  '炎性假瘤',
+  '异型性',
+  '病理性核分裂象',
+  '膨胀性生长',
+  '浸润性生长',
+  '外生性生长',
+  '原位癌',
+  '癌前病变',
+  '黏膜白斑',
+  '淋巴道转移',
+  '血道转移',
+  '种植性转移',
+  '恶病质',
+  '活体组织检查',
+  '脱落细胞学',
+  '钠-钾泵',
+  '脂褐素',
+  '溶血性链球菌',
+  '金黄色葡萄球菌',
+  '前列腺素',
+];
+
+/** 常见易混淆病理学概念速查对照（按关键词自动匹配展示在解析区） */
+export const CONFUSION_PAIRS: Array<{ keywords: string[]; title: string; compare: string }> = [
+  {
+    keywords: ['萎缩', '肥大', '增生', '化生'],
+    title: '易混淆对比：肥大 vs 增生 vs 化生',
+    compare: '肥大 = 细胞体积增大；增生 = 细胞数量增多；化生 = 一种成熟组织被另一种成熟组织取代（同源细胞间，非直接癌变）。',
+  },
+  {
+    keywords: ['凝固性坏死', '液化性坏死', '干酪样坏死'],
+    title: '易混淆对比：三种常见坏死好发部位',
+    compare: '凝固性坏死多见于心、肾、脾；液化性坏死多见于脑与脓肿；干酪样坏死是结核病特征性坏死（属特殊凝固性坏死）。',
+  },
+  {
+    keywords: ['坏死', '凋亡'],
+    title: '易混淆对比：坏死 vs 凋亡',
+    compare: '坏死为被动、病理性、成片死亡，细胞膜破裂并引发明显炎症；凋亡为主动基因调控的程序性单个细胞死亡，无炎症反应。',
+  },
+  {
+    keywords: ['永久性细胞', '稳定细胞', '不稳定细胞'],
+    title: '易混淆对比：三类细胞再生能力',
+    compare: '不稳定细胞（表皮、黏膜、造血）持续分裂；稳定细胞（肝、肾小管、平滑肌）损伤后分裂；永久性细胞（神经、心肌、骨骼肌）不可再生。',
+  },
+  {
+    keywords: ['贫血性梗死', '出血性梗死', '楔形'],
+    title: '易混淆对比：贫血性梗死 vs 出血性梗死',
+    compare: '贫血性梗死见于组织致密、侧支少的心/肾/脾（灰白、楔形或地图状）；出血性梗死见于组织疏松、双重血供的肺/肠（暗红、先有严重淤血）。',
+  },
+  {
+    keywords: ['渗出液', '漏出液'],
+    title: '易混淆对比：渗出液 vs 漏出液',
+    compare: '渗出液为炎性，蛋白 >30 g/L、比重 >1.018、细胞多、混浊、Rivalta(+)可自凝；漏出液为非炎性，清亮、蛋白低、Rivalta(-)。',
+  },
+  {
+    keywords: ['脓肿', '蜂窝织炎'],
+    title: '易混淆对比：脓肿 vs 蜂窝织炎',
+    compare: '脓肿由金葡菌引起（血浆凝固酶），局限有脓腔、界清；蜂窝织炎由溶血性链球菌引起（透明质酸酶/链激酶），弥漫无脓腔、界不清。',
+  },
+  {
+    keywords: ['癌', '肉瘤', '淋巴道转移', '血道转移'],
+    title: '易混淆对比：癌 vs 肉瘤',
+    compare: '癌源于上皮组织，较常见、质硬灰白、多经淋巴道转移；肉瘤源于间叶组织，多见于青少年、鱼肉状、多经血道转移。',
+  },
+  {
+    keywords: ['槟榔肝', '肺淤血', '肝淤血'],
+    title: '易混淆对比：左心衰 vs 右心衰淤血部位',
+    compare: '左心衰 → 肺静脉回流受阻 → 肺淤血（可见心衰细胞）；右心衰 → 体循环淤血 → 慢性肝淤血（槟榔肝）与下肢水肿。',
+  },
+];
+
+export function matchConfusionNote(text: string): { title: string; compare: string } | null {
+  for (const item of CONFUSION_PAIRS) {
+    if (item.keywords.some((kw) => text.includes(kw))) {
+      return { title: item.title, compare: item.compare };
+    }
+  }
+  return null;
+}

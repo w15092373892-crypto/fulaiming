@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 440">
+  <rect width="800" height="440" fill="#FAF9F6"/>
+  <rect x="24" y="24" width="752" height="392" rx="24" fill="#FFFFFF" stroke="#EAE7E1" stroke-width="2"/>
+  <text x="52" y="68" font-family="system-ui, sans-serif" font-size="22" font-weight="700" fill="#2A2E2C">细胞坏死的主要形态学标志 · 细胞核三大改变</text>
+  <text x="52" y="96" font-family="system-ui, sans-serif" font-size="14" fill="#6F7672">核固缩（Pyknosis）→ 核碎裂（Karyorrhexis）→ 核溶解（Karyolysis）</text>
+
+  <!-- 正常细胞 -->
+  <g transform="translate(115, 225)">
+    <rect x="-65" y="-75" width="130" height="175" rx="18" fill="#F4F8F6" stroke="#C8DDD4"/>
+    <circle cx="0" cy="-10" r="42" fill="#FCE9EB" stroke="#D99FA8" stroke-width="2.5"/>
+    <circle cx="0" cy="-10" r="20" fill="#6873A8" opacity="0.85"/>
+    <circle cx="-5" cy="-14" r="5" fill="#3D4675"/>
+    <text x="0" y="62" text-anchor="middle" font-family="system-ui, sans-serif" font-size="15" font-weight="700" fill="#2F5546">正常细胞</text>
+    <text x="0" y="84" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#6B7470">核膜完整、染色质均匀</text>
+  </g>
+
+  <text x="200" y="220" text-anchor="middle" font-size="24" fill="#A0AAA5">→</text>
+
+  <!-- 核固缩 -->
+  <g transform="translate(295, 225)">
+    <rect x="-65" y="-75" width="130" height="175" rx="18" fill="#FDF6E7" stroke="#EED8A6"/>
+    <circle cx="0" cy="-10" r="42" fill="#F8C8CE" stroke="#D65A47" stroke-width="2.5"/>
+    <circle cx="0" cy="-10" r="11" fill="#26294A"/>
+    <text x="0" y="62" text-anchor="middle" font-family="system-ui, sans-serif" font-size="15" font-weight="700" fill="#8F6510">① 核固缩</text>
+    <text x="0" y="84" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#6F5B33">体积缩小、嗜碱性浓染</text>
+  </g>
+
+  <text x="382" y="220" text-anchor="middle" font-size="24" fill="#A0AAA5">→</text>
+
+  <!-- 核碎裂 -->
+  <g transform="translate(475, 225)">
+    <rect x="-65" y="-75" width="130" height="175" rx="18" fill="#FCEEEB" stroke="#F0C7BF"/>
+    <circle cx="0" cy="-10" r="42" fill="#F5BAC2" stroke="#D65A47" stroke-width="2.5" stroke-dasharray="6,3"/>
+    <circle cx="-12" cy="-18" r="5" fill="#2C3056"/>
+    <circle cx="10" cy="-20" r="4.5" fill="#2C3056"/>
+    <circle cx="13" cy="-2" r="5.5" fill="#2C3056"/>
+    <circle cx="-9" cy="4" r="4" fill="#2C3056"/>
+    <circle cx="2" cy="-6" r="3.5" fill="#2C3056"/>
+    <text x="0" y="62" text-anchor="middle" font-family="system-ui, sans-serif" font-size="15" font-weight="700" fill="#A53A2B">② 核碎裂</text>
+    <text x="0" y="84" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#7D4942">核膜破裂、碎块散落</text>
+  </g>
+
+  <text x="562" y="220" text-anchor="middle" font-size="24" fill="#A0AAA5">→</text>
+
+  <!-- 核溶解 -->
+  <g transform="translate(655, 225)">
+    <rect x="-65" y="-75" width="130" height="175" rx="18" fill="#F6F5F2" stroke="#DDD8CF"/>
+    <circle cx="0" cy="-10" r="42" fill="#F8DADF" stroke="#C5A3A8" stroke-width="2" stroke-dasharray="4,5"/>
+    <circle cx="0" cy="-10" r="18" fill="none" stroke="#9EA4BC" stroke-width="1.5" stroke-dasharray="3,4"/>
+    <text x="0" y="62" text-anchor="middle" font-family="system-ui, sans-serif" font-size="15" font-weight="700" fill="#525755">③ 核溶解</text>
+    <text x="0" y="84" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#6B706E">DNA酶分解、核影消失</text>
+  </g>
+</svg>
