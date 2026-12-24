@@ -128,11 +128,23 @@ export const AppShell: React.FC<AppShellProps> = ({ currentTheme, onCycleTheme, 
       {/* 手机端顶部极简栏 */}
       <header className="md:hidden sticky top-0 z-30 safe-top bg-[var(--bg)]/88 backdrop-blur-md border-b border-[var(--border)] px-4 py-2.5 flex items-center justify-between">
         <BrandLogo size="sm" subtitle="多科目 · 8套护眼皮肤" />
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
           <div className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-[var(--amber-soft)] text-[var(--amber)] text-[12px] font-semibold">
             <Flame className="w-3.5 h-3.5" />
             <span>{streakDays}天</span>
           </div>
+          <button
+            onClick={() => setActiveTab('download')}
+            className={`p-2 rounded-xl border ${
+              activeTab === 'download'
+                ? 'bg-[var(--brand)] text-white border-[var(--brand)]'
+                : 'bg-[var(--surface)] border-[var(--border)] text-[var(--brand)]'
+            }`}
+            aria-label="三端下载"
+            title="下载安装包"
+          >
+            <Smartphone className="w-4 h-4" />
+          </button>
           <button
             onClick={onCycleTheme}
             className="p-2 rounded-xl bg-[var(--surface)] border border-[var(--border)] text-[var(--text-secondary)]"

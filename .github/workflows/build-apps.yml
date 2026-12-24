@@ -1,4 +1,4 @@
-name: Build Multi-Platform Apps (Android APK & Windows EXE)
+name: Build & Publish Multi-Platform Apps (Android APK & Windows EXE)
 
 on:
   workflow_dispatch:
@@ -7,6 +7,9 @@ on:
       - main
     tags:
       - 'v*'
+
+permissions:
+  contents: write
 
 jobs:
   build-android-apk:
@@ -38,12 +41,13 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../naifrog-shua-android.apk
 
       - name: Upload Android APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: 奶蛙刷刷乐-Android-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: naifrog-shua-android
+          path: naifrog-shua-android.apk
 
   build-windows-exe:
     name: 构建 Windows 桌面版 (EXE)
@@ -61,9 +65,42 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           npm run build:win
+          cp release/*.exe naifrog-shua-windows.exe
 
       - name: Upload Windows EXE Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: 奶蛙刷刷乐-Windows-EXE
-          path: release/*.exe
+          name: naifrog-shua-windows
+          path: naifrog-shua-windows.exe
+
+  publish-release:
+    name: 发布免登录公开下载直链 (GitHub Releases)
+    needs: [build-android-apk, build-windows-exe]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Android APK
+        uses: actions/download-artifact@v4
+        with:
+          name: naifrog-shua-android
+          path: dist-release
+
+      - name: Download Windows EXE
+        uses: actions/download-artifact@v4
+        with:
+          name: naifrog-shua-windows
+          path: dist-release
+
+      - name: Publish Latest Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: 奶蛙刷刷乐 · 最新安装包（Android APK & Windows EXE）
+          body: |
+            奶蛙刷刷乐（病理学 168 题 + 生理学 155 题，共 323 题）免登录公开下载直链：
+            - Android 安卓手机：点击下方 `naifrog-shua-android.apk` 直接下载安装
+            - Windows 电脑：点击下方 `naifrog-shua-windows.exe` 免安装双击即用
+            - iOS 苹果设备：请用 Safari 打开 https://w15092373892-crypto.github.io/fulaiming/ 点分享 → 添加到主屏幕
+          make_latest: 'true'
+          files: |
+            dist-release/naifrog-shua-android.apk
+            dist-release/naifrog-shua-windows.exe
