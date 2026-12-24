@@ -23,7 +23,7 @@ function shuffle<T>(arr: T[]): T[] {
 }
 
 export const PracticeHubPage: React.FC = () => {
-  const { questions, userData, startSession } = useAppState();
+  const { questions, userData, startSession, activeSubject } = useAppState();
   const [selectedType, setSelectedType] = useState<QuestionType | 'all'>('all');
   const [dailyCount, setDailyCount] = useState<number>(15);
 
@@ -41,15 +41,17 @@ export const PracticeHubPage: React.FC = () => {
     return questions.filter((q) => q.type === selectedType);
   }, [questions, selectedType]);
 
-  // 动态聚合章节（内置 6 章 + 用户可能导入的新章节）
+  // 动态聚合当前科目的章节
   const chaptersWithStats = useMemo(() => {
-    const knownKeys = new Set(CHAPTERS_META.map((c) => c.key));
+    const subjectMetas = CHAPTERS_META.filter((c) => (c.subject || 'pathology') === activeSubject);
+    const knownKeys = new Set(subjectMetas.map((c) => c.key));
     const extraKeys = Array.from(new Set(questions.map((q) => q.chapterKey))).filter((k) => !knownKeys.has(k));
 
     const metas = [
-      ...CHAPTERS_META,
+      ...subjectMetas,
       ...extraKeys.map((k) => ({
         key: k,
+        subject: activeSubject,
         shortNo: '自定义',
         name: k,
         fullName: k,
@@ -75,7 +77,7 @@ export const PracticeHubPage: React.FC = () => {
       const accuracy = att > 0 ? Math.round((cor / att) * 100) : null;
       return { ...ch, qs: chQs, done, progress, accuracy };
     });
-  }, [filteredQuestions, questions, userData.answeredMap]);
+  }, [filteredQuestions, questions, userData.answeredMap, activeSubject]);
 
   const launchRandom = (count: number) => {
     const pool = shuffle(filteredQuestions).slice(0, count).map((q) => q.id);

@@ -8,10 +8,18 @@ export const SUBJECTS_META: SubjectMeta[] = [
     description: '人卫版第 1–5 章 · 168 道精选互动题库',
     badge: '已内置',
   },
+  {
+    id: 'physiology',
+    name: '生理学',
+    shortName: '生理学',
+    description: '学习通 9 份期末复习作业 · 155 题含逐项解析',
+    badge: '新加入',
+  },
 ];
 
 export interface ChapterMeta {
   key: string;
+  subject?: string;
   shortNo: string;
   name: string;
   fullName: string;
@@ -62,11 +70,94 @@ export const CHAPTERS_META: ChapterMeta[] = [
   },
   {
     key: 'tumor',
+    subject: 'pathology',
     shortNo: '第五章',
     name: '肿瘤',
     fullName: '第五章 · 肿瘤',
     description: '异型性、良恶性鉴别、癌与肉瘤、癌前病变与原位癌、三大转移途径',
     accentHue: '#7A6373',
+  },
+  // ======== 生理学 9 份期末复习章 ========
+  {
+    key: 'physio_ch1',
+    subject: 'physiology',
+    shortNo: '复习1',
+    name: '绪论 · 内环境与调节',
+    fullName: '生理复习1 · 绪论与内环境稳态',
+    description: '内环境稳态、负/正反馈调节、反射与阈强度、膜电位基础概念',
+    accentHue: '#3D6B59',
+  },
+  {
+    key: 'physio_ch2',
+    subject: 'physiology',
+    shortNo: '复习2',
+    name: '细胞的基本功能',
+    fullName: '生理复习2 · 细胞的基本功能',
+    description: '跨膜转运、钠泵机制、静息电位与动作电位、兴奋-收缩耦联',
+    accentHue: '#4F7768',
+  },
+  {
+    key: 'physio_ch3',
+    subject: 'physiology',
+    shortNo: '复习3',
+    name: '血液',
+    fullName: '生理复习3 · 血液',
+    description: '血细胞比容、血浆渗透压、红细胞与凝血、ABO 血型系统',
+    accentHue: '#A85C54',
+  },
+  {
+    key: 'physio_ch4',
+    subject: 'physiology',
+    shortNo: '复习4',
+    name: '血液循环',
+    fullName: '生理复习4 · 血液循环',
+    description: '心动周期、心输出量、心肌电生理、动脉血压与减压反射',
+    accentHue: '#9A6B5C',
+  },
+  {
+    key: 'physio_ch5',
+    subject: 'physiology',
+    shortNo: '复习5',
+    name: '呼吸',
+    fullName: '生理复习5 · 呼吸',
+    description: '肺通气、胸膜腔负压、肺泡表面活性物质、肺换气与化学调节',
+    accentHue: '#48718E',
+  },
+  {
+    key: 'physio_ch6',
+    subject: 'physiology',
+    shortNo: '复习6',
+    name: '消化与吸收',
+    fullName: '生理复习6 · 消化与吸收',
+    description: '胃液/胰液/胆汁成分与作用、胃肠运动及主要营养物质吸收',
+    accentHue: '#8D7356',
+  },
+  {
+    key: 'physio_ch7',
+    subject: 'physiology',
+    shortNo: '复习7',
+    name: '能量代谢与体温',
+    fullName: '生理复习7 · 能量代谢与体温',
+    description: '基础代谢率、体温调定点学说、产热与散热调节方式',
+    accentHue: '#B5893D',
+  },
+  {
+    key: 'physio_ch8',
+    subject: 'physiology',
+    shortNo: '复习8',
+    name: '尿的生成与排出',
+    fullName: '生理复习8 · 尿的生成与排出',
+    description: '肾小球滤过、肾小管重吸收、尿液浓缩稀释与 ADH/醛固酮调节',
+    accentHue: '#5C7F70',
+  },
+  {
+    key: 'physio_ch9',
+    subject: 'physiology',
+    shortNo: '复习10',
+    name: '内分泌',
+    fullName: '生理复习10 · 内分泌',
+    description: '下丘脑-垂体轴、甲状腺激素、糖皮质激素、胰岛素与钙磷调节',
+    accentHue: '#74629B',
   },
 ];
 

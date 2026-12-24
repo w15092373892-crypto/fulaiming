@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { useAppState } from '../hooks/useAppState';
 import { CHAPTERS_META, formatChapterLabel, getChapterMeta, QUESTION_TYPE_LABELS } from '../data/chapters';
+import { SubjectSwitcher } from '../components/SubjectSwitcher';
 import type { ExamResult, Question, QuestionType } from '../types/quiz';
 import { QuestionCard, type QuestionAnswerState } from '../components/QuestionCard';
 import { AnswerSheetPanel } from '../components/AnswerSheetPanel';
@@ -48,13 +49,25 @@ function formatClock(sec: number): string {
 }
 
 export const ExamPage: React.FC = () => {
-  const { questions, userData, recordAnswer, saveExamResult, startSession, showToast } = useAppState();
+  const { questions, userData, recordAnswer, saveExamResult, startSession, showToast, activeSubject } = useAppState();
+
+  const subjectChapters = useMemo(
+    () => CHAPTERS_META.filter((c) => (c.subject || 'pathology') === activeSubject),
+    [activeSubject]
+  );
 
   // 阶段：setup 组卷 -> running 考场 -> report 成绩单
   const [stage, setStage] = useState<'setup' | 'running' | 'report'>('setup');
 
   // 组卷配置
-  const [selectedChapters, setSelectedChapters] = useState<string[]>(CHAPTERS_META.map((c) => c.key));
+  const [selectedChapters, setSelectedChapters] = useState<string[]>(() =>
+    CHAPTERS_META.filter((c) => (c.subject || 'pathology') === 'pathology').map((c) => c.key)
+  );
+
+  // 切换科目时自动选中该科目的全部章节
+  useEffect(() => {
+    setSelectedChapters(subjectChapters.map((c) => c.key));
+  }, [subjectChapters]);
   const [selectedTypes, setSelectedTypes] = useState<QuestionType[]>(['single', 'multiple', 'blank']);
   const [targetCount, setTargetCount] = useState<number>(20);
   const [timeLimitMin, setTimeLimitMin] = useState<number>(25);
@@ -230,6 +243,7 @@ export const ExamPage: React.FC = () => {
 
     return (
       <div className="space-y-6 animate-slide-up">
+        <SubjectSwitcher />
         <div>
           <h1 className="text-[22px] sm:text-[25px] font-semibold tracking-tight">全真模拟测试</h1>
           <p className="text-[13.5px] text-[var(--text-secondary)] mt-1">
@@ -245,14 +259,14 @@ export const ExamPage: React.FC = () => {
               <div className="flex items-center justify-between mb-2.5">
                 <span className="text-[14px] font-semibold text-[var(--text-primary)]">1. 选择考察章节</span>
                 <button
-                  onClick={() => setSelectedChapters(CHAPTERS_META.map((c) => c.key))}
+                  onClick={() => setSelectedChapters(subjectChapters.map((c) => c.key))}
                   className="text-[12px] text-[var(--brand)] hover:underline cursor-pointer"
                 >
                   全选章节
                 </button>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {CHAPTERS_META.map((ch) => {
+                {subjectChapters.map((ch) => {
                   const active = selectedChapters.includes(ch.key);
                   return (
                     <button

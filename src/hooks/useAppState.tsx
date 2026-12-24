@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import builtinRaw from '../data/builtinQuestions.json';
+import physioRaw from '../data/physiologyQuestions.json';
 import { SUBJECTS_META } from '../data/chapters';
 import type {
   ActiveQuizSession,
@@ -71,10 +72,10 @@ interface AppContextValue {
 
 const AppContext = createContext<AppContextValue | null>(null);
 
-const BUILTIN_QUESTIONS = (builtinRaw as Question[]).map((q) => ({
-  ...q,
-  subject: q.subject || 'pathology',
-}));
+const BUILTIN_QUESTIONS: Question[] = [
+  ...(builtinRaw as Question[]).map((q) => ({ ...q, subject: q.subject || 'pathology' })),
+  ...(physioRaw as Question[]).map((q) => ({ ...q, subject: q.subject || 'physiology' })),
+];
 
 export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [userData, setUserData] = useState<UserData>(() => loadUserData());

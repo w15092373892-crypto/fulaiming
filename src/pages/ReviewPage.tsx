@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { useAppState } from '../hooks/useAppState';
 import { CHAPTERS_META, formatChapterLabel, getChapterMeta, QUESTION_TYPE_LABELS } from '../data/chapters';
+import { SubjectSwitcher } from '../components/SubjectSwitcher';
 
 export const ReviewPage: React.FC = () => {
   const {
@@ -25,7 +26,13 @@ export const ReviewPage: React.FC = () => {
     restoreWrongQuestion,
     toggleFavorite,
     addCustomTag,
+    activeSubject,
   } = useAppState();
+
+  const subjectChapters = useMemo(
+    () => CHAPTERS_META.filter((c) => (c.subject || 'pathology') === activeSubject),
+    [activeSubject]
+  );
 
   const [subTab, setSubTab] = useState<'wrong' | 'mastered' | 'favorites'>('wrong');
   const [chapterFilter, setChapterFilter] = useState<string>('all');
@@ -61,6 +68,7 @@ export const ReviewPage: React.FC = () => {
 
   return (
     <div className="space-y-6 animate-slide-up">
+      <SubjectSwitcher />
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
           <h1 className="text-[22px] sm:text-[25px] font-semibold tracking-tight">智能错题本与收藏夹</h1>
@@ -153,7 +161,7 @@ export const ReviewPage: React.FC = () => {
         >
           全部章节
         </button>
-        {CHAPTERS_META.map((ch) => (
+        {subjectChapters.map((ch) => (
           <button
             key={ch.key}
             onClick={() => setChapterFilter(ch.key)}
