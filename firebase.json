@@ -1,0 +1,14 @@
+{
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "auth": {
+    "providers": {
+      "emailPassword": true,
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "奶蛙刷刷乐",
+        "supportEmail": "REPLACE_WITH_YOUR_EMAIL"
+      }
+    }
+  }
+}

@@ -1,0 +1,167 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model ("奶蛙刷刷乐" Download Tracking Backend)
+// ===============================================================
+//
+// Collection: download_events
+// Document ID: auto-generated ({eventId})
+// Purpose: Append-only log of download button clicks from public visitors.
+// Fields:
+//   - platform: string (required, enum: 'android_apk' | 'windows_exe' |
+//               'ios_profile' | 'pwa_install' | 'releases_page')
+//   - os: string (required, 1..32 chars)
+//   - browser: string (required, 1..40 chars)
+//   - createdAt: timestamp (required, must equal request.time / serverTimestamp())
+//   - sourceUrl: string (optional, 0..500 chars)
+//   - appVersion: string (optional, 0..32 chars)
+//   - isStandalone: bool (optional)
+//   - userAgent: string (optional, 0..300 chars)
+//
+// Collection: admins
+// Document ID: Firebase Auth UID ({uid})
+// Purpose: Allowlist of admin users who can read download_events.
+//          No client writes are permitted; manage exclusively via the
+//          Firebase Console or Admin SDK.
+//
+// ===============================================================
+// How to Add Your First Admin
+// ===============================================================
+// 1. Enable Firebase Authentication (e.g., Email/Password or Google)
+//    and sign in once, or create your admin account in the Firebase Console:
+//    Authentication -> Users -> copy the user's UID.
+// 2. Open Cloud Firestore -> Data -> Start collection:
+//    - Collection ID: admins
+//    - Document ID:   <paste your admin UID here>
+//    - Add a field (e.g., role: "admin" or enabled: true) and save.
+//    (The rules check document existence via exists(), so any non-empty
+//    document keyed by your Auth UID grants admin read access.)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the request is from an authenticated user
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the signed-in user matches the given document UID
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Check if the signed-in user has an admin allowlist document
+    function isAdmin() {
+      return isAuthenticated() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // Validate that all required keys are present in the incoming document
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    // Validate that the incoming document contains only allowed keys
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Validate a required string field's type and length bounds
+    function validStringLength(data, field, minLen, maxLen) {
+      return data[field] is string &&
+        data[field].size() >= minLen &&
+        data[field].size() <= maxLen;
+    }
+
+    // Validate an optional string field (absent, or string within length bounds)
+    function isValidOptionalString(data, field, minLen, maxLen) {
+      return !(field in data) ||
+        (data[field] is string &&
+         data[field].size() >= minLen &&
+         data[field].size() <= maxLen);
+    }
+
+    // Validate an optional boolean field (absent, or bool)
+    function isValidOptionalBool(data, field) {
+      return !(field in data) || (data[field] is bool);
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidDownloadPlatform(platform) {
+      return platform in [
+        'android_apk',
+        'windows_exe',
+        'ios_profile',
+        'pwa_install',
+        'releases_page'
+      ];
+    }
+
+    function isValidDownloadEvent(data) {
+      let requiredFields = ['platform', 'os', 'browser', 'createdAt'];
+      let allowedFields = [
+        'platform',
+        'os',
+        'browser',
+        'createdAt',
+        'sourceUrl',
+        'appVersion',
+        'isStandalone',
+        'userAgent'
+      ];
+
+      return hasRequiredFields(requiredFields) &&
+        hasOnlyAllowedFields(allowedFields) &&
+        data.platform is string &&
+        isValidDownloadPlatform(data.platform) &&
+        validStringLength(data, 'os', 1, 32) &&
+        validStringLength(data, 'browser', 1, 40) &&
+        data.createdAt is timestamp &&
+        data.createdAt == request.time &&
+        isValidOptionalString(data, 'sourceUrl', 0, 500) &&
+        isValidOptionalString(data, 'appVersion', 0, 32) &&
+        isValidOptionalBool(data, 'isStandalone') &&
+        isValidOptionalString(data, 'userAgent', 0, 300);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Append-only download click tracking events
+    match /download_events/{eventId} {
+      // Only authenticated admins can view or query download events
+      allow read: if isAdmin();
+
+      // Public (unauthenticated) visitors may create events with strict validation
+      allow create: if isValidDownloadEvent(request.resource.data);
+
+      // Keep event logs strictly immutable (append-only)
+      allow update, delete: if false;
+    }
+
+    // Admin allowlist documents (keyed by Firebase Auth UID)
+    match /admins/{uid} {
+      // Users may check only their own admin document (cannot enumerate all admins)
+      allow get: if isOwner(uid);
+      allow list: if false;
+
+      // Admins must be provisioned manually via Firebase Console or Admin SDK
+      allow write: if false;
+    }
+
+    // Default deny catch-all for all other collections and subcollections
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { AppStateProvider, useAppState } from './hooks/useAppState';
 import { useTheme } from './hooks/useTheme';
 import { AppShell } from './components/AppShell';
@@ -16,11 +16,23 @@ import { ReviewPage } from './pages/ReviewPage';
 import { BankManagerPage } from './pages/BankManagerPage';
 import { DownloadCenterPage } from './pages/DownloadCenterPage';
 import { MePage } from './pages/MePage';
+import { AdminStatsPage } from './pages/AdminStatsPage';
 
 const MainRouter: React.FC = () => {
-  const { activeTab, session, showToast } = useAppState();
+  const { activeTab, setActiveTab, session, showToast } = useAppState();
   const { themeId, setThemeId, currentTheme, themes, cycleTheme, snowEnabled, setSnowEnabled } = useTheme();
   const [xmasModalOpen, setXmasModalOpen] = useState(false);
+
+  useEffect(() => {
+    const syncHash = () => {
+      if (window.location.hash === '#admin') {
+        setActiveTab('admin');
+      }
+    };
+    syncHash();
+    window.addEventListener('hashchange', syncHash);
+    return () => window.removeEventListener('hashchange', syncHash);
+  }, [setActiveTab]);
   const [eggSource, setEggSource] = useState<'bell' | 'logo'>('bell');
   const [snowBurst, setSnowBurst] = useState(false);
   const [xmasBadge, setXmasBadge] = useState<boolean>(() => hasXmasBadge());
@@ -73,6 +85,7 @@ const MainRouter: React.FC = () => {
           {activeTab === 'review' && <ReviewPage />}
           {activeTab === 'bank' && <BankManagerPage />}
           {activeTab === 'download' && <DownloadCenterPage />}
+          {activeTab === 'admin' && <AdminStatsPage />}
           {activeTab === 'me' && (
             <MePage
               themes={themes}

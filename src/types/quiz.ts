@@ -98,7 +98,7 @@ export interface UserData {
   lastSession: LastSessionSnapshot | null;
 }
 
-export type NavTab = 'home' | 'practice' | 'exam' | 'review' | 'bank' | 'download' | 'me';
+export type NavTab = 'home' | 'practice' | 'exam' | 'review' | 'bank' | 'download' | 'me' | 'admin';
 
 export type QuizMode = 'practice' | 'recite' | 'wrong_redo' | 'daily';
 

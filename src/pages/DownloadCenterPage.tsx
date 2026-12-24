@@ -16,6 +16,7 @@ import {
 import { detectDeviceOS, downloadIosMobileConfig, type DetectedOS } from '../services/iosProfile';
 import { useAppState } from '../hooks/useAppState';
 import { BrandLogo } from '../components/BrandLogo';
+import { trackDownloadEvent } from '../services/downloadTracker';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -73,6 +74,13 @@ export const DownloadCenterPage: React.FC = () => {
   }, []);
 
   const handleInstallPwa = async () => {
+    void trackDownloadEvent({
+      platform: 'pwa_install',
+      os,
+      browser: browser.label,
+      sourceUrl: currentUrl,
+      isStandalone,
+    });
     if (deferredPrompt) {
       await deferredPrompt.prompt();
       const res = await deferredPrompt.userChoice;
@@ -94,6 +102,13 @@ export const DownloadCenterPage: React.FC = () => {
   const handleDownloadIosProfile = async () => {
     try {
       setDownloadingIos(true);
+      void trackDownloadEvent({
+        platform: 'ios_profile',
+        os,
+        browser: browser.label,
+        sourceUrl: currentUrl,
+        isStandalone,
+      });
       await downloadIosMobileConfig(currentUrl);
       showToast('已下载：请前往 iPhone「设置 → 已下载描述文件」安装', 'brand');
     } catch {
@@ -210,6 +225,15 @@ export const DownloadCenterPage: React.FC = () => {
               href={ANDROID_APK_URL}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() =>
+                void trackDownloadEvent({
+                  platform: 'android_apk',
+                  os,
+                  browser: browser.label,
+                  sourceUrl: currentUrl,
+                  isStandalone,
+                })
+              }
               className="option-press w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-white text-[13.5px] font-medium no-underline"
             >
               <Download className="w-4 h-4" />
@@ -317,6 +341,15 @@ export const DownloadCenterPage: React.FC = () => {
               href={WINDOWS_EXE_URL}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() =>
+                void trackDownloadEvent({
+                  platform: 'windows_exe',
+                  os,
+                  browser: browser.label,
+                  sourceUrl: currentUrl,
+                  isStandalone,
+                })
+              }
               className="option-press w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-white text-[13.5px] font-medium no-underline"
             >
               <Download className="w-4 h-4" />
@@ -326,6 +359,15 @@ export const DownloadCenterPage: React.FC = () => {
               href={RELEASES_PAGE_URL}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() =>
+                void trackDownloadEvent({
+                  platform: 'releases_page',
+                  os,
+                  browser: browser.label,
+                  sourceUrl: currentUrl,
+                  isStandalone,
+                })
+              }
               className="option-press w-full flex items-center justify-center gap-1 py-2 px-4 rounded-xl bg-[var(--bg)] hover:bg-[var(--bg-subtle)] border border-[var(--border)] text-[var(--text-secondary)] text-[12.5px] font-medium no-underline"
             >
               <ExternalLink className="w-3.5 h-3.5" />

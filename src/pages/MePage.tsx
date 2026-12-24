@@ -13,6 +13,7 @@ import {
   Snowflake,
   Sparkles,
   Gift,
+  BarChart3,
 } from 'lucide-react';
 import { BrandLogo } from '../components/BrandLogo';
 import { useAppState } from '../hooks/useAppState';
@@ -117,6 +118,12 @@ export const MePage: React.FC<MePageProps> = ({
       title: '三端下载安装',
       desc: 'Android APK 直链 / iOS 桌面版 / Windows EXE',
       icon: Smartphone,
+    },
+    {
+      id: 'admin' as const,
+      title: '下载统计后台（管理员）',
+      desc: '仅管理员登录后查看各端下载次数与趋势',
+      icon: BarChart3,
     },
   ];
 
