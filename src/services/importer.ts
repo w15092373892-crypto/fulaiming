@@ -313,7 +313,7 @@ export function downloadJsonTemplate() {
       explanation: 'Virchow 三要素：内皮损伤、血流缓慢或涡流、血液高凝状态。',
     },
   ];
-  downloadTextFile('病理刷刷乐_导入模板.json', JSON.stringify(sample, null, 2), 'application/json;charset=utf-8');
+  downloadTextFile('奶蛙刷刷乐_导入模板.json', JSON.stringify(sample, null, 2), 'application/json;charset=utf-8');
 }
 
 export function downloadCsvTemplate() {
@@ -324,5 +324,5 @@ export function downloadCsvTemplate() {
     ['多选题', '第三章 局部血液循环障碍', '血栓形成的基本条件包括？', '内皮损伤', '血流缓慢或涡流', '血液高凝状态', '血管扩张', '', 'ABC', 'Virchow三要素：内皮损伤、血流异常、高凝状态。', ''],
   ];
   const csv = '\uFEFF' + rows.map((r) => r.map((c) => `"${c.replace(/"/g, '""')}"`).join(',')).join('\r\n');
-  downloadTextFile('病理刷刷乐_导入模板.csv', csv, 'text/csv;charset=utf-8');
+  downloadTextFile('奶蛙刷刷乐_导入模板.csv', csv, 'text/csv;charset=utf-8');
 }

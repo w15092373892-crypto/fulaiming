@@ -69,7 +69,7 @@ export const BankManagerPage: React.FC = () => {
 
   const handleExportBackup = () => {
     downloadTextFile(
-      `病理刷刷乐_学习备份_${new Date().toISOString().slice(0, 10)}.json`,
+      `奶蛙刷刷乐_学习备份_${new Date().toISOString().slice(0, 10)}.json`,
       JSON.stringify(userData, null, 2),
       'application/json;charset=utf-8'
     );

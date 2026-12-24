@@ -56,11 +56,11 @@ export async function generateIosMobileConfig(targetUrl: string): Promise<string
       <key>IsRemovable</key>
       <true/>
       <key>Label</key>
-      <string>病理刷刷乐</string>
+      <string>奶蛙刷刷乐</string>
       <key>PayloadDescription</key>
-      <string>在主屏幕添加「病理刷刷乐」全屏独立应用图标</string>
+      <string>在主屏幕添加「奶蛙刷刷乐」全屏独立应用图标</string>
       <key>PayloadDisplayName</key>
-      <string>病理刷刷乐</string>
+      <string>奶蛙刷刷乐</string>
       <key>PayloadIdentifier</key>
       <string>com.pathology.shua.webclip.${clipUuid}</string>
       <key>PayloadType</key>
@@ -76,13 +76,13 @@ export async function generateIosMobileConfig(targetUrl: string): Promise<string
     </dict>
   </array>
   <key>PayloadDescription</key>
-  <string>安装「病理刷刷乐」iOS 桌面独立版（全屏无地址栏、支持离线刷题）</string>
+  <string>安装「奶蛙刷刷乐」iOS 桌面独立版（全屏无地址栏、支持离线刷题）</string>
   <key>PayloadDisplayName</key>
-  <string>病理刷刷乐 (iOS 桌面版)</string>
+  <string>奶蛙刷刷乐 (iOS 桌面版)</string>
   <key>PayloadIdentifier</key>
   <string>com.pathology.shua.profile.${rootUuid}</string>
   <key>PayloadOrganization</key>
-  <string>病理刷刷乐</string>
+  <string>奶蛙刷刷乐</string>
   <key>PayloadRemovalDisallowed</key>
   <false/>
   <key>PayloadType</key>
@@ -101,7 +101,7 @@ export async function downloadIosMobileConfig(targetUrl: string): Promise<void> 
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = '病理刷刷乐-iOS桌面版.mobileconfig';
+  a.download = '奶蛙刷刷乐-iOS桌面版.mobileconfig';
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);

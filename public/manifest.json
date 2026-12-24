@@ -1,7 +1,7 @@
 {
-  "name": "病理刷刷乐",
-  "short_name": "病理刷刷乐",
-  "description": "莫兰迪自然学术风 · 跨端医学病理学智能刷题助手",
+  "name": "奶蛙刷刷乐",
+  "short_name": "奶蛙刷刷乐",
+  "description": "莫兰迪护眼多主题 · 跨端医学多科目智能刷题助手",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#FAF9F6",

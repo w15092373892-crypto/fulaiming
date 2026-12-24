@@ -1,6 +1,15 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import builtinRaw from '../data/builtinQuestions.json';
-import type { ActiveQuizSession, ExamResult, NavTab, Question, UserData } from '../types/quiz';
+import { SUBJECTS_META } from '../data/chapters';
+import type {
+  ActiveQuizSession,
+  ExamResult,
+  NavTab,
+  Question,
+  SubjectMeta,
+  UserData,
+  UserPreferences,
+} from '../types/quiz';
 import {
   calculateStreakDays,
   createEmptyUserData,
@@ -18,14 +27,19 @@ export interface ToastItem {
 }
 
 interface AppContextValue {
-  questions: Question[];
+  allQuestions: Question[];
+  questions: Question[]; // 当前所选科目的题目
   questionMap: Map<string, Question>;
+  subjects: SubjectMeta[];
+  activeSubject: string;
+  setActiveSubject: (id: string) => void;
   userData: UserData;
   activeTab: NavTab;
   setActiveTab: (tab: NavTab) => void;
   session: ActiveQuizSession | null;
   startSession: (s: ActiveQuizSession) => void;
   closeSession: () => void;
+  updateSessionIndex: (idx: number) => void;
 
   // 核心数据操作
   recordAnswer: (questionId: string, isCorrect: boolean, opts?: { isReview?: boolean }) => void;
@@ -40,6 +54,7 @@ interface AppContextValue {
   clearCustomQuestions: () => void;
   restoreFullBackup: (data: UserData) => void;
   resetAllProgress: () => void;
+  updatePreferences: (patch: Partial<UserPreferences>) => void;
 
   // 派生统计
   todayCount: number;
@@ -56,11 +71,15 @@ interface AppContextValue {
 
 const AppContext = createContext<AppContextValue | null>(null);
 
-const BUILTIN_QUESTIONS = builtinRaw as Question[];
+const BUILTIN_QUESTIONS = (builtinRaw as Question[]).map((q) => ({
+  ...q,
+  subject: q.subject || 'pathology',
+}));
 
 export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [userData, setUserData] = useState<UserData>(() => loadUserData());
   const [activeTab, setActiveTab] = useState<NavTab>('home');
+  const [activeSubject, setActiveSubject] = useState<string>('pathology');
   const [session, setSession] = useState<ActiveQuizSession | null>(null);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
 
@@ -76,29 +95,90 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }, 2600);
   }, []);
 
-  const questions = useMemo(() => {
-    return [...BUILTIN_QUESTIONS, ...(userData.customQuestions || [])];
+  const allQuestions = useMemo(() => {
+    const custom = (userData.customQuestions || []).map((q) => ({
+      ...q,
+      subject: q.subject || 'pathology',
+    }));
+    return [...BUILTIN_QUESTIONS, ...custom];
   }, [userData.customQuestions]);
+
+  // 自动汇总内置 + 用户导入的科目列表
+  const subjects = useMemo(() => {
+    const known = new Set(SUBJECTS_META.map((s) => s.id));
+    const extras: SubjectMeta[] = [];
+    for (const q of allQuestions) {
+      const sid = q.subject || 'pathology';
+      if (!known.has(sid)) {
+        known.add(sid);
+        extras.push({
+          id: sid,
+          name: sid,
+          shortName: sid,
+          description: '自定义导入科目题库',
+          badge: '导入',
+        });
+      }
+    }
+    return [...SUBJECTS_META, ...extras];
+  }, [allQuestions]);
+
+  // 当前科目筛选后的题目
+  const questions = useMemo(() => {
+    return allQuestions.filter((q) => (q.subject || 'pathology') === activeSubject);
+  }, [allQuestions, activeSubject]);
 
   const questionMap = useMemo(() => {
     const m = new Map<string, Question>();
-    for (const q of questions) m.set(q.id, q);
+    for (const q of allQuestions) m.set(q.id, q);
     return m;
-  }, [questions]);
+  }, [allQuestions]);
 
-  const startSession = useCallback((s: ActiveQuizSession) => {
-    if (!s.questionIds.length) {
-      showToast('当前条件下暂无题目可练习', 'amber');
-      return;
-    }
-    setSession(s);
-  }, [showToast]);
+  const startSession = useCallback(
+    (s: ActiveQuizSession) => {
+      if (!s.questionIds.length) {
+        showToast('当前条件下暂无题目可练习', 'amber');
+        return;
+      }
+      setSession(s);
+      setUserData((prev) => ({
+        ...prev,
+        lastSession: {
+          title: s.title,
+          subtitle: s.subtitle,
+          mode: s.mode,
+          subjectId: activeSubject,
+          questionIds: s.questionIds,
+          currentIndex: s.initialIndex || 0,
+          updatedAt: Date.now(),
+        },
+      }));
+    },
+    [showToast, activeSubject]
+  );
+
+  const updateSessionIndex = useCallback((idx: number) => {
+    setUserData((prev) => {
+      if (!prev.lastSession) return prev;
+      return {
+        ...prev,
+        lastSession: { ...prev.lastSession, currentIndex: idx, updatedAt: Date.now() },
+      };
+    });
+  }, []);
 
   const closeSession = useCallback(() => {
     setSession((prev) => {
       if (prev?.returnTab) setActiveTab(prev.returnTab);
       return null;
     });
+  }, []);
+
+  const updatePreferences = useCallback((patch: Partial<UserPreferences>) => {
+    setUserData((prev) => ({
+      ...prev,
+      preferences: { ...prev.preferences, ...patch },
+    }));
   }, []);
 
   const recordAnswer = useCallback(
@@ -299,6 +379,7 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setUserData((prev) => ({
       ...createEmptyUserData(),
       customQuestions: prev.customQuestions,
+      preferences: prev.preferences,
     }));
     showToast('刷题统计与错题本已重置', 'neutral');
   }, [showToast]);
@@ -333,14 +414,19 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   return (
     <AppContext.Provider
       value={{
+        allQuestions,
         questions,
         questionMap,
+        subjects,
+        activeSubject,
+        setActiveSubject,
         userData,
         activeTab,
         setActiveTab,
         session,
         startSession,
         closeSession,
+        updateSessionIndex,
         recordAnswer,
         toggleFavorite,
         toggleQuestionTag,
@@ -353,6 +439,7 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         clearCustomQuestions,
         restoreFullBackup,
         resetAllProgress,
+        updatePreferences,
         todayCount,
         streakDays,
         dueReviewIds,

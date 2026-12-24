@@ -42,7 +42,7 @@ jobs:
       - name: Upload Android APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: 病理刷刷乐-Android-APK
+          name: 奶蛙刷刷乐-Android-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
 
   build-windows-exe:
@@ -65,5 +65,5 @@ jobs:
       - name: Upload Windows EXE Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: 病理刷刷乐-Windows-EXE
+          name: 奶蛙刷刷乐-Windows-EXE
           path: release/*.exe

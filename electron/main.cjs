@@ -24,7 +24,7 @@ function createMainWindow() {
     height: 820,
     minWidth: 900,
     minHeight: 620,
-    title: '病理刷刷乐',
+    title: '奶蛙刷刷乐',
     backgroundColor: '#FAF9F6',
     autoHideMenuBar: true,
     icon: path.join(__dirname, '..', 'build', 'icon.ico'),

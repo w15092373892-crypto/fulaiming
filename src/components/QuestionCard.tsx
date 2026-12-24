@@ -153,10 +153,24 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
 
   const revealSolution = isRecite || (!isExam && answerState.submitted);
 
+  const stemClass =
+    userData.preferences.fontScale === 'sm'
+      ? 'text-[15.5px] sm:text-[16.5px]'
+      : userData.preferences.fontScale === 'lg'
+        ? 'text-[19px] sm:text-[21px]'
+        : 'text-[17px] sm:text-[18.5px]';
+
+  const optTextClass =
+    userData.preferences.fontScale === 'sm'
+      ? 'text-[14px]'
+      : userData.preferences.fontScale === 'lg'
+        ? 'text-[16.5px]'
+        : 'text-[15px]';
+
   return (
     <article
       key={`${question.id}-${shakeKey}`}
-      className={`paper-card p-5 sm:p-7 ${shakeKey > 0 && answerState.submitted && answerState.isCorrect === false ? 'animate-shake' : ''} ${popKey > 0 && answerState.submitted && answerState.isCorrect === true ? 'animate-pop' : ''}`}
+      className={`paper-card p-5 sm:p-8 ${shakeKey > 0 && answerState.submitted && answerState.isCorrect === false ? 'animate-shake' : ''} ${popKey > 0 && answerState.submitted && answerState.isCorrect === true ? 'animate-pop' : ''}`}
     >
       {/* 顶部元信息栏 */}
       <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[var(--border)]">
@@ -276,7 +290,7 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
       )}
 
       {/* 题干正文 */}
-      <h2 className="mt-5 text-[16.5px] sm:text-[18px] font-medium leading-[1.75] text-[var(--text-primary)] whitespace-pre-line">
+      <h2 className={`mt-5 font-medium leading-[1.8] text-[var(--text-primary)] whitespace-pre-line ${stemClass}`}>
         {question.question}
       </h2>
 
@@ -327,7 +341,7 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
                 >
                   {LETTERS[idx]}
                 </span>
-                <span className="flex-1 text-[15px] leading-relaxed text-[var(--text-primary)]">{opt}</span>
+                <span className={`flex-1 leading-relaxed text-[var(--text-primary)] ${optTextClass}`}>{opt}</span>
                 {trailIcon}
               </button>
             );

@@ -1,4 +1,14 @@
-import type { QuestionType } from '../types/quiz';
+import type { QuestionType, SubjectMeta } from '../types/quiz';
+
+export const SUBJECTS_META: SubjectMeta[] = [
+  {
+    id: 'pathology',
+    name: '病理学',
+    shortName: '病理学',
+    description: '人卫版第 1–5 章 · 168 道精选互动题库',
+    badge: '已内置',
+  },
+];
 
 export interface ChapterMeta {
   key: string;

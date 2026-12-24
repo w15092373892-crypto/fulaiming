@@ -57,7 +57,7 @@ export const DownloadCenterPage: React.FC = () => {
     await deferredPrompt.prompt();
     const res = await deferredPrompt.userChoice;
     if (res.outcome === 'accepted') {
-      showToast('已成功安装「病理刷刷乐」到桌面！', 'brand');
+      showToast('已成功安装「奶蛙刷刷乐」到桌面！', 'brand');
       setDeferredPrompt(null);
     }
   };

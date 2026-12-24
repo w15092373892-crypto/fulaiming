@@ -2,7 +2,7 @@
   "name": "pathology-quiz-app",
   "private": true,
   "version": "1.0.0",
-  "description": "病理刷刷乐 · 跨端医学病理学智能刷题软件",
+  "description": "奶蛙刷刷乐 · 跨端医学多科目智能刷题软件",
   "main": "electron/main.cjs",
   "type": "module",
   "scripts": {
@@ -15,7 +15,7 @@
   },
   "build": {
     "appId": "com.pathology.shua",
-    "productName": "病理刷刷乐",
+    "productName": "奶蛙刷刷乐",
     "directories": {
       "output": "release",
       "buildResources": "build"

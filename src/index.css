@@ -1,73 +1,247 @@
 @import "tailwindcss";
 
 /* =========================================================
-   病理刷刷乐 · 莫兰迪自然学术风设计系统
-   融合用户 App 图标的温润圆角与柔和微光质感
+   奶蛙刷刷乐 2.0 · 8 套莫兰迪护眼主题设计系统
+   默认：松石暖纸（日间模式，避免陌生设备打开变黑）
    ========================================================= */
 
-:root {
+:root,
+[data-theme="sage"] {
   --bg: #FAF9F6;
-  --bg-subtle: #F3F0EA;
+  --bg-subtle: #F2EFE9;
   --surface: #FFFFFF;
-  --surface-hover: #FCFBF9;
-  --border: #EAE7E1;
-  --border-strong: #DCD7CE;
-
+  --surface-hover: #FCFBF8;
+  --border: #EAE6DE;
+  --border-strong: #DAD4C9;
   --text-primary: #262A28;
-  --text-secondary: #5E6662;
+  --text-secondary: #5D6561;
   --text-muted: #8E9591;
-
   --brand: #3D6B59;
   --brand-hover: #2F5546;
   --brand-soft: #ECF3F0;
   --brand-border: #C3D8CF;
-
   --danger: #D65A47;
   --danger-soft: #FCEEEB;
   --danger-border: #F2C5BD;
-
   --amber: #D99B26;
   --amber-soft: #FDF6E7;
   --amber-border: #F0DAAB;
-
-  /* 取自 App 图标的极淡暖粉微光，仅作 Logo 与柔和装饰点缀 */
   --aura-glow: rgba(255, 178, 198, 0.28);
-  --aura-warm: rgba(255, 224, 194, 0.35);
-
-  --shadow-card: 0 2px 10px rgba(38, 42, 40, 0.035), 0 1px 2px rgba(38, 42, 40, 0.02);
-  --shadow-float: 0 12px 32px rgba(38, 42, 40, 0.08), 0 2px 6px rgba(38, 42, 40, 0.04);
+  --aura-warm: rgba(255, 224, 194, 0.34);
+  --shadow-card: 0 2px 12px rgba(38, 42, 40, 0.038), 0 1px 2px rgba(38, 42, 40, 0.02);
+  --shadow-float: 0 12px 34px rgba(38, 42, 40, 0.09), 0 2px 6px rgba(38, 42, 40, 0.04);
+  --heat-1: #CFE3DA;
+  --heat-2: #8CB8A4;
+  --heat-3: #5A8E77;
+  --heat-4: #3D6B59;
 }
 
+/* ② 蜜桃奶油（呼应萌犬图标腮红粉） */
+[data-theme="peach"] {
+  --bg: #FFF9F7;
+  --bg-subtle: #F9EEEA;
+  --surface: #FFFFFF;
+  --surface-hover: #FFFDFC;
+  --border: #F2E2DC;
+  --border-strong: #E6CFC6;
+  --text-primary: #352926;
+  --text-secondary: #6E5852;
+  --text-muted: #A18B85;
+  --brand: #D16B78;
+  --brand-hover: #BA5663;
+  --brand-soft: #FCEEF0;
+  --brand-border: #F2CCD2;
+  --danger: #D45047;
+  --danger-soft: #FDECEB;
+  --danger-border: #F2C2BE;
+  --amber: #D99438;
+  --amber-soft: #FEF5E8;
+  --amber-border: #F3D9B2;
+  --aura-glow: rgba(255, 165, 185, 0.38);
+  --aura-warm: rgba(255, 224, 192, 0.42);
+  --heat-1: #F9D8DC;
+  --heat-2: #F0ABB5;
+  --heat-3: #E08290;
+  --heat-4: #D16B78;
+}
+
+/* ③ 雾霾海盐（莫兰迪灰蓝） */
+[data-theme="sea"] {
+  --bg: #F6F8FA;
+  --bg-subtle: #EBF0F4;
+  --surface: #FFFFFF;
+  --surface-hover: #FAFCFE;
+  --border: #E0E7ED;
+  --border-strong: #CBD6DF;
+  --text-primary: #222B33;
+  --text-secondary: #536270;
+  --text-muted: #8492A0;
+  --brand: #48718E;
+  --brand-hover: #385B74;
+  --brand-soft: #EAF1F6;
+  --brand-border: #C2D5E3;
+  --danger: #D06055;
+  --danger-soft: #FCEFED;
+  --danger-border: #F0C7C3;
+  --amber: #CF9630;
+  --amber-soft: #FCF5E7;
+  --amber-border: #EED9AE;
+  --aura-glow: rgba(154, 196, 224, 0.28);
+  --aura-warm: rgba(208, 227, 240, 0.34);
+  --heat-1: #CBDCE8;
+  --heat-2: #92B5CE;
+  --heat-3: #6490AF;
+  --heat-4: #48718E;
+}
+
+/* ④ 抹茶拿铁（温润浅绿 + 米黄纸感） */
+[data-theme="matcha"] {
+  --bg: #F8F9F2;
+  --bg-subtle: #EEF1E2;
+  --surface: #FFFEFA;
+  --surface-hover: #FCFCF7;
+  --border: #E3E7D4;
+  --border-strong: #D0D7BB;
+  --text-primary: #2C3022;
+  --text-secondary: #5E644C;
+  --text-muted: #8D947B;
+  --brand: #63824A;
+  --brand-hover: #4E6A38;
+  --brand-soft: #EFF4E8;
+  --brand-border: #CBD9BC;
+  --danger: #CE5E47;
+  --danger-soft: #FCEEEB;
+  --danger-border: #F0C5BC;
+  --amber: #D19426;
+  --amber-soft: #FDF5E4;
+  --amber-border: #EDD6A4;
+  --aura-glow: rgba(164, 196, 130, 0.28);
+  --aura-warm: rgba(242, 232, 190, 0.38);
+  --heat-1: #DAE5CB;
+  --heat-2: #ABC293;
+  --heat-3: #83A167;
+  --heat-4: #63824A;
+}
+
+/* ⑤ 薰衣草雾（温柔学术紫灰） */
+[data-theme="lavender"] {
+  --bg: #F9F8FC;
+  --bg-subtle: #EFEBF5;
+  --surface: #FFFFFF;
+  --surface-hover: #FCFBFE;
+  --border: #E7E1F0;
+  --border-strong: #D6CCE4;
+  --text-primary: #2A2533;
+  --text-secondary: #5E556E;
+  --text-muted: #8E849E;
+  --brand: #74629B;
+  --brand-hover: #5E4E82;
+  --brand-soft: #F1EDF8;
+  --brand-border: #D2C7E6;
+  --danger: #D15C67;
+  --danger-soft: #FCEEF0;
+  --danger-border: #F1C5C9;
+  --amber: #CE9638;
+  --amber-soft: #FDF5E8;
+  --amber-border: #EFD9B3;
+  --aura-glow: rgba(196, 174, 232, 0.32);
+  --aura-warm: rgba(235, 210, 240, 0.32);
+  --heat-1: #DFD6EE;
+  --heat-2: #B6A4D4;
+  --heat-3: #927DB9;
+  --heat-4: #74629B;
+}
+
+/* ⑥ 燕麦摩卡（暖咖羊皮纸） */
+[data-theme="oat"] {
+  --bg: #FAF6F1;
+  --bg-subtle: #F0E8DF;
+  --surface: #FFFDFB;
+  --surface-hover: #FCF9F5;
+  --border: #E8DDD1;
+  --border-strong: #D8C7B6;
+  --text-primary: #302822;
+  --text-secondary: #68594D;
+  --text-muted: #9A8B7E;
+  --brand: #8D684C;
+  --brand-hover: #73533B;
+  --brand-soft: #F4EDE6;
+  --brand-border: #DCC9B8;
+  --danger: #C95544;
+  --danger-soft: #FBEDE9;
+  --danger-border: #EEC2B9;
+  --amber: #C98E2B;
+  --amber-soft: #FCF3E3;
+  --amber-border: #EAD4AA;
+  --aura-glow: rgba(224, 185, 148, 0.3);
+  --aura-warm: rgba(246, 224, 198, 0.36);
+  --heat-1: #E6D5C4;
+  --heat-2: #C7AA90;
+  --heat-3: #AA886B;
+  --heat-4: #8D684C;
+}
+
+/* ⑦ 炭灰护眼夜（深色模式） */
+[data-theme="charcoal"],
 .dark {
   --bg: #181A1B;
-  --bg-subtle: #1F2224;
+  --bg-subtle: #202325;
   --surface: #222628;
   --surface-hover: #282C2E;
   --border: #313638;
   --border-strong: #41474A;
-
   --text-primary: #EAE8E3;
   --text-secondary: #AEB4B0;
   --text-muted: #7C837F;
-
   --brand: #6FA68E;
   --brand-hover: #83B8A0;
-  --brand-soft: rgba(111, 166, 142, 0.14);
-  --brand-border: rgba(111, 166, 142, 0.32);
-
+  --brand-soft: rgba(111, 166, 142, 0.15);
+  --brand-border: rgba(111, 166, 142, 0.34);
   --danger: #E37866;
-  --danger-soft: rgba(227, 120, 102, 0.14);
-  --danger-border: rgba(227, 120, 102, 0.32);
-
+  --danger-soft: rgba(227, 120, 102, 0.15);
+  --danger-border: rgba(227, 120, 102, 0.34);
   --amber: #E5B24C;
-  --amber-soft: rgba(229, 178, 76, 0.14);
-  --amber-border: rgba(229, 178, 76, 0.32);
-
+  --amber-soft: rgba(229, 178, 76, 0.15);
+  --amber-border: rgba(229, 178, 76, 0.34);
   --aura-glow: rgba(255, 178, 198, 0.16);
   --aura-warm: rgba(255, 224, 194, 0.12);
-
   --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.25);
   --shadow-float: 0 16px 36px rgba(0, 0, 0, 0.42);
+  --heat-1: #284237;
+  --heat-2: #3A6352;
+  --heat-3: #528570;
+  --heat-4: #6FA68E;
+}
+
+/* ⑧ 午夜松针（深墨绿夜读模式） */
+[data-theme="forest"] {
+  --bg: #111815;
+  --bg-subtle: #18231E;
+  --surface: #1A2621;
+  --surface-hover: #21302A;
+  --border: #283A33;
+  --border-strong: #374F45;
+  --text-primary: #E7EFEA;
+  --text-secondary: #A6B8AF;
+  --text-muted: #70857B;
+  --brand: #7BB99A;
+  --brand-hover: #91C7AC;
+  --brand-soft: rgba(123, 185, 154, 0.16);
+  --brand-border: rgba(123, 185, 154, 0.34);
+  --danger: #E68272;
+  --danger-soft: rgba(230, 130, 114, 0.16);
+  --danger-border: rgba(230, 130, 114, 0.34);
+  --amber: #E8BA5D;
+  --amber-soft: rgba(232, 186, 93, 0.16);
+  --amber-border: rgba(232, 186, 93, 0.34);
+  --aura-glow: rgba(123, 185, 154, 0.16);
+  --aura-warm: rgba(232, 186, 93, 0.1);
+  --shadow-card: 0 2px 14px rgba(0, 0, 0, 0.3);
+  --shadow-float: 0 16px 36px rgba(0, 0, 0, 0.48);
+  --heat-1: #203D30;
+  --heat-2: #315D49;
+  --heat-3: #4F8A70;
+  --heat-4: #7BB99A;
 }
 
 * {
@@ -85,10 +259,9 @@ body {
     "Microsoft YaHei UI", "Segoe UI", Roboto, "Noto Sans SC", sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  transition: background-color 0.25s ease, color 0.25s ease;
+  transition: background-color 0.28s ease, color 0.28s ease;
 }
 
-/* 优雅极简滚动条 */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -104,23 +277,32 @@ body {
   background: var(--text-muted);
 }
 
-/* 质感卡片与柔光 */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
 .paper-card {
   background-color: var(--surface);
   border: 1px solid var(--border);
   box-shadow: var(--shadow-card);
-  border-radius: 20px;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.18s ease, background-color 0.2s ease;
+  border-radius: 22px;
+  transition: border-color 0.22s ease, box-shadow 0.22s ease, transform 0.18s ease, background-color 0.25s ease;
 }
 
 .logo-aura {
   box-shadow:
-    0 4px 16px var(--aura-glow),
+    0 5px 18px var(--aura-glow),
     0 2px 6px var(--aura-warm),
-    inset 0 1px 1px rgba(255, 255, 255, 0.5);
+    inset 0 1px 1px rgba(255, 255, 255, 0.55);
 }
 
-/* 克制精致的微动效 */
+/* =========================================================
+   丝滑方向感知切题动效 & 微交互
+   ========================================================= */
 @keyframes gentleShake {
   0%, 100% { transform: translateX(0); }
   20% { transform: translateX(-5px); }
@@ -130,19 +312,43 @@ body {
 }
 
 @keyframes softPop {
-  0% { transform: scale(0.97); }
-  55% { transform: scale(1.015); }
+  0% { transform: scale(0.98); }
+  55% { transform: scale(1.012); }
   100% { transform: scale(1); }
 }
 
 @keyframes fadeSlideUp {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+/* 下一题：从右侧柔和滑入 + 渐显 */
+@keyframes questionSlideNext {
+  from {
+    opacity: 0;
+    transform: translate3d(28px, 0, 0) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+/* 上一题：从左侧柔和滑入 + 渐显 */
+@keyframes questionSlidePrev {
+  from {
+    opacity: 0;
+    transform: translate3d(-28px, 0, 0) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
@@ -151,21 +357,30 @@ body {
 }
 
 .animate-pop {
-  animation: softPop 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: softPop 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-slide-up {
-  animation: fadeSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: fadeSlideUp 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-q-next {
+  animation: questionSlideNext 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+.animate-q-prev {
+  animation: questionSlidePrev 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
 }
 
 .option-press {
-  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 .option-press:active {
-  transform: scale(0.988);
+  transform: scale(0.985);
 }
 
-/* 移动端底部安全区 */
 .safe-bottom {
   padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
 }

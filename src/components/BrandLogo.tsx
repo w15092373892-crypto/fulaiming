@@ -9,7 +9,7 @@ interface BrandLogoProps {
 export const BrandLogo: React.FC<BrandLogoProps> = ({
   size = 'md',
   showText = true,
-  subtitle = 'Pathology Studio',
+  subtitle = 'Naifrog Studio',
 }) => {
   const dims =
     size === 'sm' ? 'w-9 h-9 rounded-xl' : size === 'lg' ? 'w-14 h-14 rounded-[18px]' : 'w-11 h-11 rounded-2xl';
@@ -21,7 +21,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
       >
         <img
           src="./app-icon.jpg"
-          alt="病理刷刷乐 Logo"
+          alt="奶蛙刷刷乐 Logo"
           className="w-full h-full object-cover"
           draggable={false}
         />
@@ -35,7 +35,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
       {showText && (
         <div className="min-w-0">
           <div className="font-semibold tracking-tight text-[16px] leading-tight text-[var(--text-primary)] truncate">
-            病理刷刷乐
+            奶蛙刷刷乐
           </div>
           <div className="text-[11px] tracking-wide text-[var(--text-muted)] mt-0.5 truncate">
             {subtitle}

@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'com.pathology.shua',
-  appName: '病理刷刷乐',
+  appName: '奶蛙刷刷乐',
   webDir: 'dist',
   server: {
     androidScheme: 'https',

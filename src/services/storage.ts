@@ -1,10 +1,17 @@
-import type { Question, UserData, WrongRecord } from '../types/quiz';
+import type { Question, UserData, UserPreferences, WrongRecord } from '../types/quiz';
 import { DEFAULT_TAGS } from '../data/chapters';
 
-const STORAGE_KEY = 'patho_shua_user_data_v1';
+const STORAGE_KEY = 'patho_shua_user_data_v1'; // 保持原 key 确保老用户刷题进度无损继承！
 
-/** 艾宾浩斯遗忘曲线复习间隔（天） */
 export const EBBINGHAUS_INTERVALS_DAYS = [1, 2, 4, 7, 15];
+
+export const DEFAULT_PREFERENCES: UserPreferences = {
+  holidayDate: '2027-01-13',
+  holidayLabel: '放假',
+  dailyGoal: 20,
+  fontScale: 'md',
+  autoAdvance: false,
+};
 
 export function formatDateKey(date: Date = new Date()): string {
   const y = date.getFullYear();
@@ -13,9 +20,19 @@ export function formatDateKey(date: Date = new Date()): string {
   return `${y}-${m}-${d}`;
 }
 
+export function getCountdownDays(targetDateStr: string): number {
+  const parts = targetDateStr.split('-').map(Number);
+  if (parts.length !== 3 || parts.some(isNaN)) return 0;
+  const target = new Date(parts[0], parts[1] - 1, parts[2]);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  target.setHours(0, 0, 0, 0);
+  return Math.ceil((target.getTime() - today.getTime()) / (24 * 3600 * 1000));
+}
+
 export function createEmptyUserData(): UserData {
   return {
-    version: 1,
+    version: 2,
     updatedAt: Date.now(),
     dailyActivity: {},
     answeredMap: {},
@@ -25,6 +42,8 @@ export function createEmptyUserData(): UserData {
     customTags: [...DEFAULT_TAGS],
     examHistory: [],
     customQuestions: [],
+    preferences: { ...DEFAULT_PREFERENCES },
+    lastSession: null,
   };
 }
 
@@ -45,6 +64,8 @@ export function loadUserData(): UserData {
       customTags: parsed.customTags?.length ? parsed.customTags : base.customTags,
       examHistory: Array.isArray(parsed.examHistory) ? parsed.examHistory : [],
       customQuestions: Array.isArray(parsed.customQuestions) ? parsed.customQuestions : [],
+      preferences: { ...DEFAULT_PREFERENCES, ...(parsed.preferences || {}) },
+      lastSession: parsed.lastSession || null,
     };
   } catch {
     return createEmptyUserData();
@@ -59,13 +80,11 @@ export function saveUserData(data: UserData): void {
   }
 }
 
-/** 计算连续打卡天数 */
 export function calculateStreakDays(dailyActivity: Record<string, number>): number {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   let streak = 0;
 
-  // 若今天已刷题，从今天往回数；若今天还没刷，从昨天往回数，保持温润鼓励
   const todayKey = formatDateKey(today);
   const startOffset = (dailyActivity[todayKey] || 0) > 0 ? 0 : 1;
 
@@ -82,16 +101,13 @@ export function calculateStreakDays(dailyActivity: Record<string, number>): numb
   return streak;
 }
 
-/** 计算某条错题的下次艾宾浩斯建议复习时间 */
 export function getNextReviewTimestamp(record: WrongRecord): number {
   const base = record.lastReviewedAt || record.lastWrongAt;
   const stageIdx = Math.min(record.ebbinghausStage, EBBINGHAUS_INTERVALS_DAYS.length - 1);
-  // 若从未复习过（stage 0 且刚做错），12小时后即可进入今日待复习队列，避免用户刚加错题看不到提醒
   const hours = record.ebbinghausStage === 0 && !record.lastReviewedAt ? 0 : EBBINGHAUS_INTERVALS_DAYS[stageIdx] * 24;
   return base + hours * 3600 * 1000;
 }
 
-/** 获取所有今日到期（艾宾浩斯待复习）的未斩错题 ID */
 export function getDueReviewQuestionIds(wrongBook: Record<string, WrongRecord>, now: number = Date.now()): string[] {
   return Object.values(wrongBook)
     .filter((rec) => !rec.mastered && getNextReviewTimestamp(rec) <= now)
@@ -99,7 +115,6 @@ export function getDueReviewQuestionIds(wrongBook: Record<string, WrongRecord>, 
     .map((r) => r.questionId);
 }
 
-/** 填空题文本标准化判分 */
 export function normalizeBlankText(s: string): string {
   return String(s)
     .trim()
@@ -129,7 +144,6 @@ export function gradeBlankAnswers(question: Question, userInputs: string[]): { a
   return { allCorrect: perBlank.every(Boolean), perBlank };
 }
 
-/** 客观题（单选/多选/判断）自动判分 */
 export function gradeObjectiveQuestion(question: Question, selected: number[]): boolean {
   if (question.type === 'single' || question.type === 'boolean') {
     const target = typeof question.answerRaw === 'boolean' ? (question.answerRaw ? 0 : 1) : Number(question.answerRaw);

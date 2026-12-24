@@ -10,10 +10,11 @@ import { ExamPage } from './pages/ExamPage';
 import { ReviewPage } from './pages/ReviewPage';
 import { BankManagerPage } from './pages/BankManagerPage';
 import { DownloadCenterPage } from './pages/DownloadCenterPage';
+import { MePage } from './pages/MePage';
 
 const MainRouter: React.FC = () => {
   const { activeTab, session } = useAppState();
-  const { preference, cycleTheme } = useTheme();
+  const { themeId, setThemeId, currentTheme, themes, cycleTheme } = useTheme();
 
   if (session) {
     return (
@@ -26,13 +27,16 @@ const MainRouter: React.FC = () => {
 
   return (
     <>
-      <AppShell themePref={preference} onCycleTheme={cycleTheme}>
+      <AppShell currentTheme={currentTheme} onCycleTheme={cycleTheme}>
         {activeTab === 'home' && <HomePage />}
         {activeTab === 'practice' && <PracticeHubPage />}
         {activeTab === 'exam' && <ExamPage />}
         {activeTab === 'review' && <ReviewPage />}
         {activeTab === 'bank' && <BankManagerPage />}
         {activeTab === 'download' && <DownloadCenterPage />}
+        {activeTab === 'me' && (
+          <MePage themes={themes} themeId={themeId} onSelectTheme={setThemeId} />
+        )}
       </AppShell>
       <ToastContainer />
     </>

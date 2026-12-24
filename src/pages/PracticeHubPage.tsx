@@ -11,6 +11,7 @@ import {
 import { useAppState } from '../hooks/useAppState';
 import { CHAPTERS_META, formatChapterLabel, QUESTION_TYPE_LABELS } from '../data/chapters';
 import type { QuestionType } from '../types/quiz';
+import { SubjectSwitcher } from '../components/SubjectSwitcher';
 
 function shuffle<T>(arr: T[]): T[] {
   const copy = [...arr];
@@ -89,6 +90,9 @@ export const PracticeHubPage: React.FC = () => {
 
   return (
     <div className="space-y-6 animate-slide-up">
+      {/* 顶部科目切换 */}
+      <SubjectSwitcher />
+
       {/* 标题 */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>

@@ -60,21 +60,21 @@ namespace PathologyShua
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show("启动本地服务失败：\n" + ex.Message, "病理刷刷乐", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show("启动本地服务失败：\n" + ex.Message, "奶蛙刷刷乐", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     return;
                 }
 
                 // 托盘驻留图标（使用软件自带的萌犬图标）
                 Icon appIcon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
                 var menu = new ContextMenuStrip();
-                menu.Items.Add("打开 病理刷刷乐", null, (s, e) => OpenAppWindow(_appUrl));
+                menu.Items.Add("打开 奶蛙刷刷乐", null, (s, e) => OpenAppWindow(_appUrl));
                 menu.Items.Add(new ToolStripSeparator());
                 menu.Items.Add("退出", null, (s, e) => Shutdown());
 
                 _tray = new NotifyIcon
                 {
                     Icon = appIcon,
-                    Text = "病理刷刷乐（离线运行中）",
+                    Text = "奶蛙刷刷乐（离线运行中）",
                     ContextMenuStrip = menu,
                     Visible = true
                 };
