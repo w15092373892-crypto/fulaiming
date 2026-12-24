@@ -1,4 +1,4 @@
-const CACHE_NAME = 'naifrog-shua-v4';
+const CACHE_NAME = 'naifrog-shua-v5';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -24,20 +24,18 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+// 联网优先（Network-First）：有网时始终秒拉最新题库与界面；断网自动回退离线缓存
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      const fetchPromise = fetch(event.request)
-        .then((res) => {
-          if (res && res.status === 200 && res.type === 'basic') {
-            const clone = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-          }
-          return res;
-        })
-        .catch(() => cached);
-      return cached || fetchPromise;
-    })
+    fetch(event.request)
+      .then((res) => {
+        if (res && res.status === 200 && res.type === 'basic') {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        }
+        return res;
+      })
+      .catch(() => caches.match(event.request))
   );
 });
