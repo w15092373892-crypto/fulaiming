@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 900" preserveAspectRatio="none">
+  <style>
+    @keyframes railBreath {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 0.85; }
+    }
+    .rail { animation: railBreath 10s ease-in-out infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; }
+    }
+  </style>
+  <defs>
+    <linearGradient id="colScrimLight" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#EEF6F5" stop-opacity="0"/>
+      <stop offset="4%" stop-color="#9CC6CA" stop-opacity="0.22"/>
+      <stop offset="9%" stop-color="#EEF6F5" stop-opacity="0.86"/>
+      <stop offset="91%" stop-color="#EEF6F5" stop-opacity="0.86"/>
+      <stop offset="96%" stop-color="#9CC6CA" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#EEF6F5" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="goldRailLight" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#C88B2E" stop-opacity="0"/>
+      <stop offset="14%" stop-color="#C88B2E" stop-opacity="0.34"/>
+      <stop offset="50%" stop-color="#DDA248" stop-opacity="0.46"/>
+      <stop offset="86%" stop-color="#C88B2E" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#C88B2E" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="900" fill="url(#colScrimLight)"/>
+  <g class="rail">
+    <line x1="8" y1="28" x2="8" y2="872" stroke="url(#goldRailLight)" stroke-width="1.2" vector-effect="non-scaling-stroke"/>
+    <line x1="792" y1="28" x2="792" y2="872" stroke="url(#goldRailLight)" stroke-width="1.2" vector-effect="non-scaling-stroke"/>
+  </g>
+</svg>

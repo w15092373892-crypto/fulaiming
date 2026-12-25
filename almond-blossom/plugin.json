@@ -1,0 +1,28 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "almond-blossom",
+  "displayName": "盛开的杏花 · Almond Blossom",
+  "description": "Dual-mode Light & Dark Antigravity App theme inspired by Vincent van Gogh's Almond Blossom (1890), pairing turquoise sky and warm gold/blush accents with oil-painted Home & Chat wallpapers and gentle drifting petals.",
+  "version": "1.0.0",
+  "logo": "assets/logo.svg",
+  "author": {
+    "name": "w15092373892-crypto",
+    "url": "https://github.com/w15092373892-crypto"
+  },
+  "repository": "https://github.com/w15092373892-crypto/fulaiming",
+  "license": "MIT",
+  "keywords": [
+    "theme",
+    "van-gogh",
+    "almond-blossom",
+    "oil-painting",
+    "light",
+    "dark",
+    "wallpaper"
+  ],
+  "suggestedPrompts": [
+    "Open 盛开的杏花 · Almond Blossom so I can apply the Light & Dark presets",
+    "Adjust the chat wallpaper opacity or drifting petal speed in almond-blossom",
+    "Tune the warm gold and blossom pink accent balance in almond-blossom"
+  ]
+}
