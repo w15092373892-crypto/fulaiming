@@ -193,8 +193,8 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
           )}
         </div>
 
-        {/* 右侧快捷操作：标记不确定 / 斩题 / 标签 / 收藏 */}
-        <div className="flex items-center gap-1.5 relative">
+        {/* 右侧快捷操作：标记不确定 / 斩题 / 标签 / 收藏（换行时也始终贴右对齐） */}
+        <div className="flex items-center gap-1.5 relative ml-auto shrink-0">
           {isExam && onToggleFlag && (
             <button
               onClick={onToggleFlag}
@@ -250,7 +250,7 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
           {/* 标签下拉气泡 */}
           {showTagMenu && (
             <div
-              className="absolute right-0 top-11 z-30 w-56 p-3 rounded-2xl bg-[var(--surface)] border border-[var(--border)] animate-slide-up"
+              className="absolute right-0 top-11 z-30 w-56 max-w-[calc(100vw-3rem)] p-3 rounded-2xl bg-[var(--surface)] border border-[var(--border)] animate-slide-up"
               style={{ boxShadow: 'var(--shadow-float)' }}
             >
               <div className="text-[11.5px] font-semibold text-[var(--text-muted)] mb-2">选择考前标签</div>
@@ -350,14 +350,14 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
           })}
 
           {question.type === 'multiple' && !isRecite && !isExam && !answerState.submitted && (
-            <div className="pt-2 flex items-center justify-between">
-              <span className="text-[12.5px] text-[var(--text-muted)]">
+            <div className="pt-2 flex items-center justify-between gap-3">
+              <span className="text-[12.5px] text-[var(--text-muted)] leading-snug">
                 多选题：选好全部答案后点击确认（快捷键 Enter 提交）
               </span>
               <button
                 onClick={handleSubmitMultiple}
                 disabled={!answerState.selectedIndices.length}
-                className="option-press px-5 py-2.5 rounded-xl bg-[var(--brand)] hover:bg-[var(--brand-hover)] disabled:opacity-40 text-white text-[14px] font-medium cursor-pointer"
+                className="option-press shrink-0 whitespace-nowrap px-5 py-2.5 rounded-xl bg-[var(--brand)] hover:bg-[var(--brand-hover)] disabled:opacity-40 text-white text-[14px] font-medium cursor-pointer"
               >
                 提交答案
               </button>
