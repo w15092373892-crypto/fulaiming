@@ -1,20 +1,22 @@
 import { useEffect, useState } from 'react';
 
 export type ThemeId =
+  | 'ny-cinnabar'
+  | 'ny-firework'
+  | 'ny-plum'
+  | 'ny-amber'
   | 'sage'
   | 'peach'
-  | 'sea'
-  | 'matcha'
-  | 'lavender'
-  | 'oat'
   | 'sakura'
-  | 'apricot'
+  | 'lavender'
+  | 'sea'
   | 'celadon'
-  | 'xmas-day'
+  | 'matcha'
+  | 'apricot'
+  | 'oat'
   | 'charcoal'
   | 'forest'
-  | 'aurora'
-  | 'xmas-night';
+  | 'aurora';
 
 export interface ThemeMeta {
   id: ThemeId;
@@ -25,29 +27,56 @@ export interface ThemeMeta {
   bgPreview: string;
   accentPreview: string;
   softPreview: string;
+  edgePreview?: string;
 }
 
 export const THEMES: ThemeMeta[] = [
+  // ===== 2027 元旦限定收藏皮肤（4 套） =====
   {
-    id: 'xmas-day',
-    name: '圣诞松果红',
-    desc: '平安夜限定 · 暖雪松果红金',
+    id: 'ny-cinnabar',
+    name: '朱砂鎏金',
+    desc: '元旦限定 · 宣纸朱砂金丝边',
     isDark: false,
     isFestive: true,
-    bgPreview: '#FCF8F4',
-    accentPreview: '#B54144',
-    softPreview: '#FBEEEE',
+    bgPreview: '#FDF7F2',
+    accentPreview: '#B83B3A',
+    softPreview: '#FCEEEF',
+    edgePreview: '#C5912C',
   },
   {
-    id: 'xmas-night',
-    name: '平安夜壁炉',
-    desc: '平安夜限定 · 暖金壁炉夜读',
+    id: 'ny-firework',
+    name: '跨年烟火夜',
+    desc: '元旦限定 · 墨蓝夜空玫瑰金',
     isDark: true,
     isFestive: true,
-    bgPreview: '#171615',
-    accentPreview: '#DF9E4B',
-    softPreview: '#382B22',
+    bgPreview: '#12131C',
+    accentPreview: '#EBB95F',
+    softPreview: '#2B2430',
+    edgePreview: '#EBB95F',
   },
+  {
+    id: 'ny-plum',
+    name: '岁朝梅雪',
+    desc: '元旦限定 · 瓷白霜华胭脂梅',
+    isDark: false,
+    isFestive: true,
+    bgPreview: '#F6F9FC',
+    accentPreview: '#C44D66',
+    softPreview: '#FBEFF2',
+    edgePreview: '#C44D66',
+  },
+  {
+    id: 'ny-amber',
+    name: '琥珀新岁',
+    desc: '元旦限定 · 酒红暖棕灯火金',
+    isDark: true,
+    isFestive: true,
+    bgPreview: '#1B1413',
+    accentPreview: '#F0B254',
+    softPreview: '#362721',
+    edgePreview: '#F0B254',
+  },
+  // ===== 清新日间莫兰迪（9 套） =====
   {
     id: 'sage',
     name: '松石暖纸',
@@ -129,6 +158,7 @@ export const THEMES: ThemeMeta[] = [
     accentPreview: '#8D684C',
     softPreview: '#F4EDE6',
   },
+  // ===== 护眼深色模式（3 套） =====
   {
     id: 'charcoal',
     name: '炭灰护眼夜',
@@ -159,27 +189,34 @@ export const THEMES: ThemeMeta[] = [
 ];
 
 const THEME_KEY = 'naifrog_theme_v2';
-const SNOW_KEY = 'naifrog_snow_v1';
+const FX_KEY = 'naifrog_ny_fx_v1';
 
-export function isChristmasSeason(): boolean {
+const LEGACY_THEME_MAP: Record<string, ThemeId> = {
+  'xmas-day': 'ny-cinnabar',
+  'xmas-night': 'ny-firework',
+};
+
+export function isNewYearSeason(): boolean {
   const now = new Date();
   const m = now.getMonth() + 1;
   const d = now.getDate();
-  return m === 12 && d >= 23 && d <= 27;
+  return (m === 12 && d >= 26) || (m === 1 && d <= 5);
 }
 
 export function useTheme() {
   const [themeId, setThemeId] = useState<ThemeId>(() => {
-    const saved = localStorage.getItem(THEME_KEY) as ThemeId | null;
-    if (saved && THEMES.some((t) => t.id === saved)) return saved;
-    // 平安夜/圣诞期间首次访问默认惊喜开启「圣诞松果红」，平时默认「松石暖纸」
-    return isChristmasSeason() ? 'xmas-day' : 'sage';
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved) {
+      if (saved in LEGACY_THEME_MAP) return LEGACY_THEME_MAP[saved];
+      if (THEMES.some((t) => t.id === saved)) return saved as ThemeId;
+    }
+    return isNewYearSeason() ? 'ny-cinnabar' : 'sage';
   });
 
-  const [snowEnabled, setSnowEnabled] = useState<boolean>(() => {
-    const saved = localStorage.getItem(SNOW_KEY);
+  const [festiveFxEnabled, setFestiveFxEnabled] = useState<boolean>(() => {
+    const saved = localStorage.getItem(FX_KEY);
     if (saved !== null) return saved === '1';
-    return isChristmasSeason();
+    return isNewYearSeason();
   });
 
   const currentTheme = THEMES.find((t) => t.id === themeId) || THEMES[0];
@@ -187,19 +224,20 @@ export function useTheme() {
   useEffect(() => {
     const root = document.documentElement;
     root.setAttribute('data-theme', themeId);
+    root.setAttribute('data-festive', currentTheme.isFestive ? 'true' : 'false');
     root.classList.toggle('dark', currentTheme.isDark);
     localStorage.setItem(THEME_KEY, themeId);
-  }, [themeId, currentTheme.isDark]);
+  }, [themeId, currentTheme.isDark, currentTheme.isFestive]);
 
   useEffect(() => {
-    localStorage.setItem(SNOW_KEY, snowEnabled ? '1' : '0');
-  }, [snowEnabled]);
+    localStorage.setItem(FX_KEY, festiveFxEnabled ? '1' : '0');
+  }, [festiveFxEnabled]);
 
   const selectTheme = (id: ThemeId) => {
     setThemeId(id);
-    // 选圣诞皮肤时自动轻启飘雪
-    if (id === 'xmas-day' || id === 'xmas-night') {
-      setSnowEnabled(true);
+    const meta = THEMES.find((t) => t.id === id);
+    if (meta?.isFestive) {
+      setFestiveFxEnabled(true);
     }
   };
 
@@ -214,7 +252,7 @@ export function useTheme() {
     currentTheme,
     themes: THEMES,
     cycleTheme,
-    snowEnabled,
-    setSnowEnabled,
+    festiveFxEnabled,
+    setFestiveFxEnabled,
   };
 }

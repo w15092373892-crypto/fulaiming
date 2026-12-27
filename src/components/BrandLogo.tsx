@@ -35,7 +35,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
     <div
       onClick={handleTap}
       className={`flex items-center gap-3 select-none ${onSecretEasterEgg ? 'cursor-pointer' : ''}`}
-      title={onSecretEasterEgg ? '连点 5 次萌犬有平安夜惊喜哦 🎄' : undefined}
+      title={onSecretEasterEgg ? '连点 5 次萌犬触发 2027 元旦隐藏彩蛋 🏮' : undefined}
     >
       <div
         className={`relative shrink-0 overflow-hidden logo-aura border border-white/75 dark:border-white/15 transition-transform active:scale-95 ${dims}`}

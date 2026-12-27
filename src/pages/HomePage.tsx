@@ -16,14 +16,13 @@ import {
 } from 'lucide-react';
 import { useAppState } from '../hooks/useAppState';
 import { CHAPTERS_META, formatChapterLabel } from '../data/chapters';
-import { isChristmasSeason } from '../hooks/useTheme';
 import { Heatmap } from '../components/Heatmap';
 import { SubjectSwitcher } from '../components/SubjectSwitcher';
 import { HolidayCountdown } from '../components/HolidayCountdown';
 
 interface HomePageProps {
-  onOpenXmasEgg: () => void;
-  xmasBadgeUnlocked: boolean;
+  onOpenNewYearEgg: () => void;
+  newYearBadgeUnlocked: boolean;
 }
 
 function shuffle<T>(arr: T[]): T[] {
@@ -64,7 +63,7 @@ const ProgressRing: React.FC<{ value: number; max: number; size?: number }> = ({
         />
       </svg>
       <div className="absolute inset-0 flex items-center justify-center">
-        <span className="text-[13.5px] font-semibold leading-none text-[var(--text-primary)]">
+        <span className="text-[13.5px] font-semibold leading-none text-[var(--text-primary)] tabular-nums">
           {Math.round(pct * 100)}%
         </span>
       </div>
@@ -72,7 +71,7 @@ const ProgressRing: React.FC<{ value: number; max: number; size?: number }> = ({
   );
 };
 
-export const HomePage: React.FC<HomePageProps> = ({ onOpenXmasEgg, xmasBadgeUnlocked }) => {
+export const HomePage: React.FC<HomePageProps> = ({ onOpenNewYearEgg, newYearBadgeUnlocked }) => {
   const {
     questions,
     userData,
@@ -84,12 +83,18 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenXmasEgg, xmasBadgeUnlo
     setActiveTab,
     subjects,
     activeSubject,
+    showToast,
   } = useAppState();
 
   const [heatmapOpen, setHeatmapOpen] = useState(true);
 
   const curSubject = subjects.find((s) => s.id === activeSubject) || subjects[0];
   const { holidayDate, holidayLabel, dailyGoal } = userData.preferences;
+  const hasMatchingLastSession = Boolean(
+    userData.lastSession &&
+      userData.lastSession.questionIds.length > 0 &&
+      userData.lastSession.subjectId === activeSubject
+  );
 
   const stats = useMemo(() => {
     const total = questions.length;
@@ -137,9 +142,8 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenXmasEgg, xmasBadgeUnlo
     const now = new Date();
     const m = now.getMonth() + 1;
     const d = now.getDate();
-    if (m === 12 && d === 24) return '平安夜快乐 🍎 愿你今晚刷的题期末全考到';
-    if (m === 12 && d === 25) return '圣诞快乐 🎄 奶蛙陪你温暖冲刺满分';
-    if (isChristmasSeason()) return '冬日圣诞季 ❄️ 刷完今天的小目标就休息';
+    if (m === 12 && d >= 26 && d <= 31) return '2027 跨年倒计时 🏮 愿你新岁科科高分';
+    if (m === 1 && d >= 1 && d <= 3) return '2027 元旦快乐 🎆 奶蛙陪你新年开门红';
     const h = now.getHours();
     if (h < 6) return '夜深了，记得护眼早睡';
     if (h < 12) return '早安，轻盈开启今日刷题';
@@ -162,18 +166,21 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenXmasEgg, xmasBadgeUnlo
 
   const handleContinueLast = () => {
     const last = userData.lastSession;
-    if (!last || !last.questionIds.length) {
-      handleDailyPractice(15);
+    if (last && last.questionIds.length && last.subjectId === activeSubject) {
+      startSession({
+        title: last.title,
+        subtitle: last.subtitle || '从上次位置无缝继续',
+        mode: last.mode,
+        questionIds: last.questionIds,
+        initialIndex: Math.min(last.currentIndex, last.questionIds.length - 1),
+        returnTab: 'home',
+      });
       return;
     }
-    startSession({
-      title: last.title,
-      subtitle: last.subtitle || '从上次位置无缝继续',
-      mode: last.mode,
-      questionIds: last.questionIds,
-      initialIndex: Math.min(last.currentIndex, last.questionIds.length - 1),
-      returnTab: 'home',
-    });
+    if (last && last.subjectId !== activeSubject) {
+      showToast(`已为你开启「${curSubject.shortName}」每日 15 题`, 'brand');
+    }
+    handleDailyPractice(15);
   };
 
   return (
@@ -181,9 +188,8 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenXmasEgg, xmasBadgeUnlo
       {/* 顶部横向可滑动：双科目切换胶囊 */}
       <SubjectSwitcher />
 
-      {/* 主视觉 Hero 大卡：四格精准放假倒计时 + 圣诞彩蛋 + 继续练习 + 今日圆环 */}
+      {/* 主视觉 Hero 大卡 */}
       <section className="paper-card p-5 sm:p-7 relative overflow-hidden">
-        {/* 柔和双层氛围光晕 */}
         <div
           className="pointer-events-none absolute -top-24 -right-16 w-72 h-72 rounded-full blur-3xl opacity-70"
           style={{ background: 'radial-gradient(circle, var(--aura-glow) 0%, transparent 70%)' }}
@@ -194,25 +200,23 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenXmasEgg, xmasBadgeUnlo
         />
 
         <div className="relative space-y-5">
-          {/* 第一层：四格实时放假倒计时 + 🎄平安夜彩蛋按钮 */}
           <HolidayCountdown
             targetDateStr={holidayDate}
             label={holidayLabel}
             onEditDate={() => setActiveTab('me')}
-            onOpenXmasEgg={onOpenXmasEgg}
+            onOpenNewYearEgg={onOpenNewYearEgg}
           />
 
-          {/* 第二层：问候语 + 动作按钮 + 今日目标圆环 */}
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
             <div className="space-y-2.5">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-[20px] sm:text-[24px] font-semibold tracking-tight text-[var(--text-primary)] leading-snug">
                   {greeting}
                 </h1>
-                {xmasBadgeUnlocked && (
+                {newYearBadgeUnlocked && (
                   <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[var(--amber-soft)] border border-[var(--amber-border)] text-[var(--amber)]">
                     <Sparkles className="w-3 h-3" />
-                    平安夜刷题锦鲤 🎄
+                    2027 新岁锦鲤 🏮
                   </span>
                 )}
               </div>
@@ -227,10 +231,10 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenXmasEgg, xmasBadgeUnlo
               <div className="flex flex-wrap items-center gap-2.5 pt-1">
                 <button
                   onClick={handleContinueLast}
-                  className="option-press flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-white text-[14px] font-medium cursor-pointer shadow-xs"
+                  className="option-press flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-white text-[14px] font-medium cursor-pointer shadow-[0_6px_18px_-6px_var(--brand)]"
                 >
                   <Play className="w-4 h-4 fill-current" />
-                  <span>{userData.lastSession ? '继续上次练习' : '开始今日 15 题'}</span>
+                  <span>{hasMatchingLastSession ? '继续上次练习' : '开始今日 15 题'}</span>
                 </button>
                 <button
                   onClick={() => handleDailyPractice(15)}
@@ -249,7 +253,6 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenXmasEgg, xmasBadgeUnlo
               </div>
             </div>
 
-            {/* 今日学习目标圆环卡片 */}
             <div className="flex items-center gap-4 px-5 py-4 rounded-2xl bg-[var(--bg)]/85 border border-[var(--border)] shrink-0">
               <ProgressRing value={todayCount} max={dailyGoal} />
               <div>
@@ -313,9 +316,9 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenXmasEgg, xmasBadgeUnlo
         </section>
       )}
 
-      {/* 2×2 精致均衡核心指标卡 */}
+      {/* 2×2 精致均衡核心指标卡（支持悬停轻浮） */}
       <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div className="paper-card p-4 sm:p-5 flex flex-col justify-between">
+        <div className="paper-card card-lift p-4 sm:p-5 flex flex-col justify-between">
           <div className="flex items-center justify-between text-[12px] text-[var(--text-muted)]">
             <span>连续打卡</span>
             <span className="w-7 h-7 rounded-xl bg-[var(--amber-soft)] text-[var(--amber)] flex items-center justify-center">
@@ -333,7 +336,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenXmasEgg, xmasBadgeUnlo
 
         <button
           onClick={() => setActiveTab('review')}
-          className="paper-card p-4 sm:p-5 text-left flex flex-col justify-between hover:border-[var(--danger-border)] cursor-pointer"
+          className="paper-card card-lift p-4 sm:p-5 text-left flex flex-col justify-between hover:border-[var(--danger-border)] cursor-pointer"
         >
           <div className="flex items-center justify-between text-[12px] text-[var(--text-muted)]">
             <span>待攻克错题</span>
@@ -352,7 +355,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenXmasEgg, xmasBadgeUnlo
 
         <button
           onClick={() => setActiveTab('practice')}
-          className="paper-card p-4 sm:p-5 text-left flex flex-col justify-between hover:border-[var(--brand-border)] cursor-pointer"
+          className="paper-card card-lift p-4 sm:p-5 text-left flex flex-col justify-between hover:border-[var(--brand-border)] cursor-pointer"
         >
           <div className="flex items-center justify-between text-[12px] text-[var(--text-muted)]">
             <span>{curSubject.shortName}进度</span>
@@ -369,7 +372,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenXmasEgg, xmasBadgeUnlo
 
         <button
           onClick={() => setActiveTab('exam')}
-          className="paper-card p-4 sm:p-5 text-left flex flex-col justify-between hover:border-[var(--brand-border)] cursor-pointer"
+          className="paper-card card-lift p-4 sm:p-5 text-left flex flex-col justify-between hover:border-[var(--brand-border)] cursor-pointer"
         >
           <div className="flex items-center justify-between text-[12px] text-[var(--text-muted)]">
             <span>全真模考</span>

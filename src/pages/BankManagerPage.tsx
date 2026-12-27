@@ -24,7 +24,7 @@ import type { UserData } from '../types/quiz';
 
 export const BankManagerPage: React.FC = () => {
   const {
-    questions,
+    allQuestions,
     userData,
     syncStatus,
     importQuestions,
@@ -40,7 +40,7 @@ export const BankManagerPage: React.FC = () => {
     null
   );
 
-  const builtinCount = questions.length - userData.customQuestions.length;
+  const builtinCount = allQuestions.length - userData.customQuestions.length;
 
   const handleUploadBank = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -97,7 +97,7 @@ export const BankManagerPage: React.FC = () => {
       <div>
         <h1 className="text-[22px] sm:text-[25px] font-semibold tracking-tight">题库管理与离线存储</h1>
         <p className="text-[13.5px] text-[var(--text-secondary)] mt-1">
-          内置病理学第 1–5 章完整 {builtinCount} 道真题，支持上传 JSON / CSV 无限扩充自定义题库
+          内置病理学 168 题 + 生理学 155 题，共 {builtinCount} 道真题，支持上传 JSON / CSV 无限扩充
         </p>
       </div>
 
@@ -111,7 +111,7 @@ export const BankManagerPage: React.FC = () => {
           <div className="text-[26px] font-semibold mt-2">
             {builtinCount} <span className="text-[13px] font-normal text-[var(--text-muted)]">题</span>
           </div>
-          <div className="text-[12px] text-[var(--text-secondary)] mt-1">人卫版病理学第 1–5 章</div>
+          <div className="text-[12px] text-[var(--text-secondary)] mt-1">病理学第 1–5 章 & 生理学 9 份复习</div>
         </div>
 
         <div className="paper-card p-5">

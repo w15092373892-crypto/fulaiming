@@ -1,4 +1,4 @@
-const CACHE_NAME = 'naifrog-shua-v8';
+const CACHE_NAME = 'naifrog-shua-v9';
 const CORE_ASSETS = [
   './',
   './index.html',

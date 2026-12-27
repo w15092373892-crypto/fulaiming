@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { Palmtree, Gift } from 'lucide-react';
+import { Palmtree, Gift, Sparkles } from 'lucide-react';
+import { isNewYearSeason } from '../hooks/useTheme';
 
 interface HolidayCountdownProps {
-  targetDateStr: string; // 'YYYY-MM-DD'
+  targetDateStr: string;
   label: string;
   onEditDate: () => void;
-  onOpenXmasEgg: () => void;
+  onOpenNewYearEgg: () => void;
 }
 
 interface TimeParts {
@@ -38,9 +39,10 @@ export const HolidayCountdown: React.FC<HolidayCountdownProps> = ({
   targetDateStr,
   label,
   onEditDate,
-  onOpenXmasEgg,
+  onOpenNewYearEgg,
 }) => {
   const [parts, setParts] = useState<TimeParts>(() => calcParts(targetDateStr));
+  const festiveNow = isNewYearSeason();
 
   useEffect(() => {
     setParts(calcParts(targetDateStr));
@@ -62,14 +64,13 @@ export const HolidayCountdown: React.FC<HolidayCountdownProps> = ({
 
   return (
     <div className="flex flex-wrap items-center gap-2.5">
-      {/* 四格实时跳动时钟卡 */}
       <button
         type="button"
         onClick={onEditDate}
         title="点击可前往「我的」修改放假日期"
-        className="option-press group inline-flex flex-wrap items-center gap-2.5 px-3 py-2 rounded-2xl bg-[var(--bg)]/90 border border-[var(--border)] hover:border-[var(--brand-border)] cursor-pointer text-left"
+        className="option-press group inline-flex flex-wrap items-center justify-center sm:justify-start gap-2.5 px-3.5 py-2 rounded-2xl bg-[var(--bg)]/90 border border-[var(--border)] hover:border-[var(--brand-border)] cursor-pointer text-left"
       >
-        <div className="flex items-center gap-1.5 text-[12px] font-semibold text-[var(--brand)] pr-1">
+        <div className="flex items-center gap-1.5 text-[12px] font-semibold text-[var(--brand)] pr-0.5">
           <Palmtree className="w-3.5 h-3.5 shrink-0" />
           <span>
             距{label}（{dateDisplay}）
@@ -79,11 +80,11 @@ export const HolidayCountdown: React.FC<HolidayCountdownProps> = ({
         {parts.arrived ? (
           <span className="text-[13px] font-semibold text-[var(--brand)]">🎉 假期已经开始啦！</span>
         ) : (
-          <div className="flex items-center gap-1.5">
+          <div className="grid grid-cols-4 gap-1.5">
             {cells.map((c, idx) => (
               <div
                 key={c.unit}
-                className={`flex items-baseline gap-0.5 px-2 py-1 rounded-xl border ${
+                className={`min-w-[46px] sm:min-w-[50px] flex items-baseline justify-center gap-0.5 px-2 py-1 rounded-xl border transition-colors ${
                   idx === 3
                     ? 'bg-[var(--brand-soft)] border-[var(--brand-border)] text-[var(--brand)]'
                     : 'bg-[var(--surface)] border-[var(--border)] text-[var(--text-primary)]'
@@ -99,15 +100,14 @@ export const HolidayCountdown: React.FC<HolidayCountdownProps> = ({
         )}
       </button>
 
-      {/* 圣诞盲盒彩蛋按钮 */}
       <button
         type="button"
-        onClick={onOpenXmasEgg}
-        className="option-press animate-bell inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-[var(--amber-soft)] hover:bg-[var(--amber)]/20 border border-[var(--amber-border)] text-[var(--amber)] text-[12.5px] font-semibold cursor-pointer"
-        title="点击拆开平安夜圣诞盲盒"
+        onClick={onOpenNewYearEgg}
+        className="option-press animate-bell inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-[var(--amber-soft)] hover:bg-[var(--amber)]/20 border border-[var(--amber-border)] text-[var(--amber)] text-[12.5px] font-semibold cursor-pointer shadow-[inset_0_1px_0_rgba(255,255,255,0.45)]"
+        title={festiveNow ? '点击拆开 2027 元旦盲盒' : '点击抽取今日考神签'}
       >
-        <Gift className="w-3.5 h-3.5" />
-        <span>🎄 平安夜彩蛋</span>
+        {festiveNow ? <Gift className="w-3.5 h-3.5" /> : <Sparkles className="w-3.5 h-3.5" />}
+        <span>{festiveNow ? '🏮 2027 元旦盲盒' : '✨ 考神抽签'}</span>
       </button>
     </div>
   );

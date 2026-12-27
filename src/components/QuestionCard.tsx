@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Check,
   X,
@@ -16,8 +16,8 @@ import { gradeBlankAnswers, gradeObjectiveQuestion } from '../services/storage';
 import { useAppState } from '../hooks/useAppState';
 import { PathologyImageViewer } from './PathologyImageViewer';
 import { StructuredExplanation } from './StructuredExplanation';
-import { CHRISTMAS_CORRECT_PRAISES } from './ChristmasEffects';
-import { isChristmasSeason } from '../hooks/useTheme';
+import { NEW_YEAR_CORRECT_PRAISES } from './NewYearEffects';
+import { isNewYearSeason } from '../hooks/useTheme';
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
 
@@ -58,6 +58,7 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
   const [shakeKey, setShakeKey] = useState(0);
   const [popKey, setPopKey] = useState(0);
   const [showTagMenu, setShowTagMenu] = useState(false);
+  const tagMenuRef = useRef<HTMLDivElement>(null);
 
   const favRecord = userData.favorites[question.id];
   const isFav = Boolean(favRecord);
@@ -89,10 +90,21 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
     return [];
   }, [question]);
 
-  // 切换题目时关闭标签弹层
+  // 切换题目时关闭标签弹层，点击弹窗外部自动收起
   useEffect(() => {
     setShowTagMenu(false);
   }, [question.id]);
+
+  useEffect(() => {
+    if (!showTagMenu) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (tagMenuRef.current && !tagMenuRef.current.contains(e.target as Node)) {
+        setShowTagMenu(false);
+      }
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => document.removeEventListener('pointerdown', onPointerDown);
+  }, [showTagMenu]);
 
   const triggerFeedbackAnim = (isCorrect: boolean) => {
     if (isExam) return;
@@ -194,7 +206,7 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
         </div>
 
         {/* 右侧快捷操作：标记不确定 / 斩题 / 标签 / 收藏（换行时也始终贴右对齐） */}
-        <div className="flex items-center gap-1.5 relative ml-auto shrink-0">
+        <div ref={tagMenuRef} className="flex items-center gap-1.5 relative ml-auto shrink-0">
           {isExam && onToggleFlag && (
             <button
               onClick={onToggleFlag}
@@ -485,8 +497,8 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
             {answerState.isCorrect ? <CheckCircle2 className="w-4 h-4" /> : <XCircle className="w-4 h-4" />}
             <span>
               {answerState.isCorrect
-                ? (isChristmasSeason() || document.documentElement.getAttribute('data-theme')?.startsWith('xmas'))
-                  ? CHRISTMAS_CORRECT_PRAISES[index % CHRISTMAS_CORRECT_PRAISES.length]
+                ? isNewYearSeason() || document.documentElement.getAttribute('data-festive') === 'true'
+                  ? NEW_YEAR_CORRECT_PRAISES[index % NEW_YEAR_CORRECT_PRAISES.length]
                   : '回答正确，记忆非常稳固！'
                 : '答错啦，已自动归入错题本并展开核心解析。'}
             </span>

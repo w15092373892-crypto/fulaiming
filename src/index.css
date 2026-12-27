@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* =========================================================
-   奶蛙刷刷乐 2.1 · 14 套莫兰迪 & 平安夜圣诞限定护眼主题
+   奶蛙刷刷乐 2.2 · 16 套莫兰迪 & 2027 元旦限定收藏主题
    ========================================================= */
 
 :root,
@@ -180,7 +180,7 @@
   --heat-4: #8D684C;
 }
 
-/* ⑦ 樱花初雪（清透淡樱粉白） */
+/* ⑦ 樱花初雪 */
 [data-theme="sakura"] {
   --bg: #FDF8FA;
   --bg-subtle: #F7ECF1;
@@ -209,7 +209,7 @@
   --heat-4: #C96A8B;
 }
 
-/* ⑧ 杏仁奶油（柔和暖杏黄） */
+/* ⑧ 杏仁奶油 */
 [data-theme="apricot"] {
   --bg: #FCF9F2;
   --bg-subtle: #F4EDE0;
@@ -238,7 +238,7 @@
   --heat-4: #C57E38;
 }
 
-/* ⑨ 青瓷月白（东方瓷青素雅） */
+/* ⑨ 青瓷月白 */
 [data-theme="celadon"] {
   --bg: #F5F9F8;
   --bg-subtle: #E8F1EF;
@@ -267,36 +267,7 @@
   --heat-4: #3A807A;
 }
 
-/* ⑩ 圣诞松果红（🎄 平安夜限定日间） */
-[data-theme="xmas-day"] {
-  --bg: #FCF8F4;
-  --bg-subtle: #F4EBE4;
-  --surface: #FFFFFF;
-  --surface-hover: #FFFDFB;
-  --border: #EADCD4;
-  --border-strong: #DBC5B9;
-  --text-primary: #2D2322;
-  --text-secondary: #644F4C;
-  --text-muted: #98807C;
-  --brand: #B54144;
-  --brand-hover: #993235;
-  --brand-soft: #FBEEEE;
-  --brand-border: #ECC7C8;
-  --danger: #C9463D;
-  --danger-soft: #FCECEB;
-  --danger-border: #F0C0BC;
-  --amber: #C9912E;
-  --amber-soft: #FDF5E4;
-  --amber-border: #EDD5A2;
-  --aura-glow: rgba(212, 92, 96, 0.3);
-  --aura-warm: rgba(236, 194, 114, 0.36);
-  --heat-1: #F2D2D3;
-  --heat-2: #DF9FA1;
-  --heat-3: #CB6D70;
-  --heat-4: #B54144;
-}
-
-/* ⑪ 炭灰护眼夜 */
+/* ⑩ 炭灰护眼夜 */
 [data-theme="charcoal"],
 .dark {
   --bg: #181A1B;
@@ -328,7 +299,7 @@
   --heat-4: #6FA68E;
 }
 
-/* ⑫ 午夜松针 */
+/* ⑪ 午夜松针 */
 [data-theme="forest"] {
   --bg: #111815;
   --bg-subtle: #18231E;
@@ -359,7 +330,7 @@
   --heat-4: #7BB99A;
 }
 
-/* ⑬ 极光夜幕（深靛蓝星夜护眼） */
+/* ⑫ 极光夜幕 */
 [data-theme="aurora"] {
   --bg: #121620;
   --bg-subtle: #1A202E;
@@ -390,35 +361,157 @@
   --heat-4: #7DA3DC;
 }
 
-/* ⑭ 平安夜壁炉（🎄 平安夜限定深色） */
-[data-theme="xmas-night"] {
-  --bg: #171615;
-  --bg-subtle: #221E1C;
-  --surface: #25201E;
-  --surface-hover: #2E2724;
-  --border: #3B312C;
-  --border-strong: #4F413A;
-  --text-primary: #F4EDE4;
-  --text-secondary: #C5B7A9;
-  --text-muted: #8E7F72;
-  --brand: #DF9E4B;
-  --brand-hover: #EAB064;
-  --brand-soft: rgba(223, 158, 75, 0.16);
-  --brand-border: rgba(223, 158, 75, 0.36);
-  --danger: #DF6B63;
-  --danger-soft: rgba(223, 107, 99, 0.16);
-  --danger-border: rgba(223, 107, 99, 0.36);
-  --amber: #EFC26A;
-  --amber-soft: rgba(239, 194, 106, 0.16);
-  --amber-border: rgba(239, 194, 106, 0.36);
-  --aura-glow: rgba(230, 120, 96, 0.24);
-  --aura-warm: rgba(239, 194, 106, 0.22);
-  --shadow-card: 0 2px 14px rgba(0, 0, 0, 0.34);
-  --shadow-float: 0 16px 38px rgba(0, 0, 0, 0.52);
-  --heat-1: #453121;
-  --heat-2: #754E2A;
-  --heat-3: #B17639;
-  --heat-4: #DF9E4B;
+/* =========================================================
+   🏮 2027 元旦限定收藏皮肤（4 套）
+   专属鎏金细边 + 顶部 1.5px 渐层流光 + 柔和氛围渐变底纹
+   ========================================================= */
+
+/* ⑬ 朱砂鎏金（🏮 日间 · 宣纸暖白 + 宫墙朱砂红 + 香槟金丝描边） */
+[data-theme="ny-cinnabar"] {
+  --bg: #FDF7F2;
+  --bg-subtle: #F6ECE3;
+  --surface: #FFFCFA;
+  --surface-hover: #FFF9F5;
+  --border: #ECDCCF;
+  --border-strong: #DFC3B0;
+  --text-primary: #2D1F1D;
+  --text-secondary: #684B46;
+  --text-muted: #9C7D77;
+  --brand: #B83B3A;
+  --brand-hover: #9A2D2C;
+  --brand-soft: #FCEEEF;
+  --brand-border: #EBC3C3;
+  --danger: #C53E35;
+  --danger-soft: #FDECEA;
+  --danger-border: #F2BCB7;
+  --amber: #C5912C;
+  --amber-soft: #FDF5E3;
+  --amber-border: #EED59E;
+  --aura-glow: rgba(184, 59, 58, 0.18);
+  --aura-warm: rgba(212, 162, 64, 0.22);
+  --festive-edge: rgba(200, 155, 60, 0.42);
+  --festive-bar: linear-gradient(90deg, rgba(184, 59, 58, 0.15) 0%, rgba(197, 145, 44, 0.72) 50%, rgba(184, 59, 58, 0.15) 100%);
+  --festive-bg-mesh:
+    radial-gradient(circle at 8% 4%, rgba(200, 155, 60, 0.10) 0%, transparent 42%),
+    radial-gradient(circle at 92% 10%, rgba(184, 59, 58, 0.08) 0%, transparent 40%),
+    radial-gradient(circle at 82% 90%, rgba(212, 162, 64, 0.09) 0%, transparent 44%);
+  --shadow-card: 0 3px 16px rgba(120, 48, 38, 0.055), 0 1px 2px rgba(120, 48, 38, 0.03);
+  --shadow-float: 0 14px 36px rgba(120, 48, 38, 0.12), 0 2px 8px rgba(197, 145, 44, 0.08);
+  --heat-1: #F3D1CE;
+  --heat-2: #E29B96;
+  --heat-3: #CE6965;
+  --heat-4: #B83B3A;
+}
+
+/* ⑭ 跨年烟火夜（🎆 深色 · 午夜墨蓝 + 烟火香槟金 + 玫瑰金星芒） */
+[data-theme="ny-firework"] {
+  --bg: #12131C;
+  --bg-subtle: #1A1C28;
+  --surface: #1B1D2A;
+  --surface-hover: #222536;
+  --border: #2C2F43;
+  --border-strong: #414563;
+  --text-primary: #F3EFE8;
+  --text-secondary: #BBB6C4;
+  --text-muted: #827E91;
+  --brand: #EBB95F;
+  --brand-hover: #F2C97D;
+  --brand-soft: rgba(235, 185, 95, 0.15);
+  --brand-border: rgba(235, 185, 95, 0.36);
+  --danger: #E87A84;
+  --danger-soft: rgba(232, 122, 132, 0.16);
+  --danger-border: rgba(232, 122, 132, 0.36);
+  --amber: #F0B66A;
+  --amber-soft: rgba(240, 182, 106, 0.16);
+  --amber-border: rgba(240, 182, 106, 0.36);
+  --aura-glow: rgba(235, 134, 154, 0.25);
+  --aura-warm: rgba(235, 185, 95, 0.22);
+  --festive-edge: rgba(235, 185, 95, 0.34);
+  --festive-bar: linear-gradient(90deg, rgba(235, 134, 154, 0.25) 0%, rgba(235, 185, 95, 0.85) 50%, rgba(145, 168, 240, 0.28) 100%);
+  --festive-bg-mesh:
+    radial-gradient(circle at 12% 8%, rgba(235, 185, 95, 0.11) 0%, transparent 38%),
+    radial-gradient(circle at 88% 12%, rgba(235, 134, 154, 0.12) 0%, transparent 40%),
+    radial-gradient(circle at 70% 90%, rgba(118, 140, 224, 0.09) 0%, transparent 44%);
+  --shadow-card: 0 4px 18px rgba(0, 0, 0, 0.36), 0 0 0 0.5px rgba(235, 185, 95, 0.08);
+  --shadow-float: 0 18px 42px rgba(0, 0, 0, 0.56), 0 0 24px rgba(235, 185, 95, 0.09);
+  --heat-1: #3F3424;
+  --heat-2: #6E572E;
+  --heat-3: #AE8741;
+  --heat-4: #EBB95F;
+}
+
+/* ⑮ 岁朝梅雪（🌸 日间 · 寒梅映雪冬晨瓷白 + 胭脂梅红 + 霜华银红微光） */
+[data-theme="ny-plum"] {
+  --bg: #F6F9FC;
+  --bg-subtle: #EAEFF5;
+  --surface: #FFFFFF;
+  --surface-hover: #FCFDFE;
+  --border: #DEE5EE;
+  --border-strong: #C9D5E3;
+  --text-primary: #252A33;
+  --text-secondary: #586270;
+  --text-muted: #8A95A5;
+  --brand: #C44D66;
+  --brand-hover: #AA3B53;
+  --brand-soft: #FBEFF2;
+  --brand-border: #ECC6CF;
+  --danger: #CA4454;
+  --danger-soft: #FDECEE;
+  --danger-border: #F2BFC5;
+  --amber: #C9913B;
+  --amber-soft: #FDF5E6;
+  --amber-border: #EED7B0;
+  --aura-glow: rgba(196, 77, 102, 0.18);
+  --aura-warm: rgba(154, 196, 224, 0.24);
+  --festive-edge: rgba(196, 77, 102, 0.26);
+  --festive-bar: linear-gradient(90deg, rgba(164, 200, 226, 0.3) 0%, rgba(196, 77, 102, 0.68) 50%, rgba(201, 145, 59, 0.3) 100%);
+  --festive-bg-mesh:
+    radial-gradient(circle at 10% 6%, rgba(196, 77, 102, 0.08) 0%, transparent 40%),
+    radial-gradient(circle at 90% 14%, rgba(154, 196, 224, 0.14) 0%, transparent 42%),
+    radial-gradient(circle at 20% 92%, rgba(214, 168, 192, 0.08) 0%, transparent 44%);
+  --shadow-card: 0 3px 14px rgba(56, 72, 98, 0.05), 0 1px 2px rgba(196, 77, 102, 0.025);
+  --shadow-float: 0 14px 36px rgba(56, 72, 98, 0.11), 0 2px 8px rgba(196, 77, 102, 0.07);
+  --heat-1: #F4D3DB;
+  --heat-2: #E4A2B2;
+  --heat-3: #D4748B;
+  --heat-4: #C44D66;
+}
+
+/* ⑯ 琥珀新岁（✨ 深色 · 暖棕酒红底 + 琥珀灯火金 + 绒面暖铜光泽） */
+[data-theme="ny-amber"] {
+  --bg: #1B1413;
+  --bg-subtle: #241B19;
+  --surface: #261C1A;
+  --surface-hover: #2E2220;
+  --border: #3D2E2A;
+  --border-strong: #543E38;
+  --text-primary: #F5EDE3;
+  --text-secondary: #C8B4A6;
+  --text-muted: #917C6E;
+  --brand: #F0B254;
+  --brand-hover: #F5C374;
+  --brand-soft: rgba(240, 178, 84, 0.16);
+  --brand-border: rgba(240, 178, 84, 0.36);
+  --danger: #E67568;
+  --danger-soft: rgba(230, 117, 104, 0.16);
+  --danger-border: rgba(230, 117, 104, 0.36);
+  --amber: #F2C46B;
+  --amber-soft: rgba(242, 196, 107, 0.16);
+  --amber-border: rgba(242, 196, 107, 0.38);
+  --aura-glow: rgba(214, 108, 84, 0.24);
+  --aura-warm: rgba(240, 178, 84, 0.24);
+  --festive-edge: rgba(240, 178, 84, 0.36);
+  --festive-bar: linear-gradient(90deg, rgba(214, 108, 84, 0.26) 0%, rgba(240, 178, 84, 0.85) 50%, rgba(214, 108, 84, 0.26) 100%);
+  --festive-bg-mesh:
+    radial-gradient(circle at 14% 6%, rgba(240, 178, 84, 0.11) 0%, transparent 40%),
+    radial-gradient(circle at 86% 14%, rgba(204, 88, 72, 0.11) 0%, transparent 42%),
+    radial-gradient(circle at 75% 92%, rgba(240, 178, 84, 0.08) 0%, transparent 42%);
+  --shadow-card: 0 4px 18px rgba(0, 0, 0, 0.38), 0 0 0 0.5px rgba(240, 178, 84, 0.08);
+  --shadow-float: 0 18px 42px rgba(0, 0, 0, 0.56), 0 0 26px rgba(240, 178, 84, 0.1);
+  --heat-1: #4A3321;
+  --heat-2: #7D532B;
+  --heat-3: #BA813B;
+  --heat-4: #F0B254;
 }
 
 * {
@@ -437,6 +530,12 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   transition: background-color 0.28s ease, color 0.28s ease;
+}
+
+/* 元旦限定皮肤专属柔和氛围渐变底纹 */
+[data-festive="true"] body {
+  background-image: var(--festive-bg-mesh);
+  background-attachment: fixed;
 }
 
 ::-webkit-scrollbar {
@@ -462,12 +561,46 @@ body {
   scrollbar-width: none;
 }
 
+/* 通用卡片质感：顶部细腻高光发丝边 */
 .paper-card {
+  position: relative;
   background-color: var(--surface);
   border: 1px solid var(--border);
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--shadow-card), inset 0 1px 0 rgba(255, 255, 255, 0.6);
   border-radius: 22px;
-  transition: border-color 0.22s ease, box-shadow 0.22s ease, transform 0.18s ease, background-color 0.25s ease;
+  transition: border-color 0.22s ease, box-shadow 0.22s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease;
+}
+
+.dark .paper-card {
+  box-shadow: var(--shadow-card), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+/* 收藏级元旦限定皮肤专属：鎏金细边 + 顶部 1.5px 渐层流光条 */
+[data-festive="true"] .paper-card {
+  border-color: var(--festive-edge);
+}
+
+[data-festive="true"] .paper-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 18px;
+  right: 18px;
+  height: 1.5px;
+  border-radius: 999px;
+  background: var(--festive-bar);
+  pointer-events: none;
+  opacity: 0.9;
+}
+
+/* 悬停轻浮质感 */
+.card-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-float), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.dark .card-lift:hover {
+  box-shadow: var(--shadow-float), inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
 .logo-aura {
@@ -478,7 +611,7 @@ body {
 }
 
 /* =========================================================
-   丝滑方向感知切题动效 & 圣诞轻盈飘雪动效
+   丝滑方向感知切题动效 & 元旦金箔红梅星光飘落
    ========================================================= */
 @keyframes gentleShake {
   0%, 100% { transform: translateX(0); }
@@ -551,39 +684,19 @@ body {
   }
 }
 
-.animate-q-next {
-  animation: cardGlideInNext 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
-  will-change: transform, opacity;
-}
-
-.animate-q-prev {
-  animation: cardGlideInPrev 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
-  will-change: transform, opacity;
-}
-
-.animate-q-leave-next {
-  animation: cardGlideOutNext 0.3s cubic-bezier(0.32, 0.72, 0, 1) forwards;
-  will-change: transform, opacity;
-}
-
-.animate-q-leave-prev {
-  animation: cardGlideOutPrev 0.3s cubic-bezier(0.32, 0.72, 0, 1) forwards;
-  will-change: transform, opacity;
-}
-
-@keyframes snowFall {
+@keyframes nyParticleFall {
   0% {
-    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    transform: translate3d(0, -10vh, 0) rotate(0deg) scale(0.9);
     opacity: 0;
   }
   12% {
-    opacity: var(--snow-op, 0.65);
+    opacity: var(--p-op, 0.62);
   }
   88% {
-    opacity: var(--snow-op, 0.65);
+    opacity: var(--p-op, 0.62);
   }
   100% {
-    transform: translate3d(var(--snow-drift, 28px), 108vh, 0) rotate(220deg);
+    transform: translate3d(var(--p-drift, 28px), 108vh, 0) rotate(240deg) scale(1.05);
     opacity: 0;
   }
 }
@@ -608,18 +721,38 @@ body {
   animation: fadeSlideUp 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+.animate-q-next {
+  animation: cardGlideInNext 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+.animate-q-prev {
+  animation: cardGlideInPrev 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+.animate-q-leave-next {
+  animation: cardGlideOutNext 0.3s cubic-bezier(0.32, 0.72, 0, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.animate-q-leave-prev {
+  animation: cardGlideOutPrev 0.3s cubic-bezier(0.32, 0.72, 0, 1) forwards;
+  will-change: transform, opacity;
+}
+
 .animate-bell:hover {
   animation: bellSwing 0.8s ease-in-out;
 }
 
-.snowflake {
+.ny-particle {
   position: fixed;
   top: -8vh;
   pointer-events: none;
   user-select: none;
-  z-index: 60;
-  animation: snowFall var(--snow-dur, 11s) linear infinite;
-  animation-delay: var(--snow-delay, 0s);
+  z-index: 55;
+  animation: nyParticleFall var(--p-dur, 11s) linear infinite;
+  animation-delay: var(--p-delay, 0s);
   will-change: transform, opacity;
 }
 

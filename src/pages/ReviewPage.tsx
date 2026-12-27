@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   Scissors,
@@ -39,25 +39,51 @@ export const ReviewPage: React.FC = () => {
   const [tagFilter, setTagFilter] = useState<string>('all');
   const [newTagText, setNewTagText] = useState('');
 
-  const favList = useMemo(() => {
+  // 切换科目时自动重置章节筛选，防止筛选残留
+  useEffect(() => {
+    setChapterFilter('all');
+  }, [activeSubject]);
+
+  const subjectActiveWrongIds = useMemo(
+    () =>
+      activeWrongIds.filter((id) => {
+        const q = questionMap.get(id);
+        return q && (q.subject || 'pathology') === activeSubject;
+      }),
+    [activeWrongIds, questionMap, activeSubject]
+  );
+
+  const subjectMasteredWrongIds = useMemo(
+    () =>
+      masteredWrongIds.filter((id) => {
+        const q = questionMap.get(id);
+        return q && (q.subject || 'pathology') === activeSubject;
+      }),
+    [masteredWrongIds, questionMap, activeSubject]
+  );
+
+  const subjectFavList = useMemo(() => {
     return Object.values(userData.favorites)
-      .filter((f) => questionMap.has(f.questionId))
+      .filter((f) => {
+        const q = questionMap.get(f.questionId);
+        return q && (q.subject || 'pathology') === activeSubject;
+      })
       .sort((a, b) => b.addedAt - a.addedAt);
-  }, [userData.favorites, questionMap]);
+  }, [userData.favorites, questionMap, activeSubject]);
 
   const filteredWrong = useMemo(() => {
-    const base = subTab === 'wrong' ? activeWrongIds : masteredWrongIds;
+    const base = subTab === 'wrong' ? subjectActiveWrongIds : subjectMasteredWrongIds;
     return base
       .map((id) => questionMap.get(id)!)
       .filter((q) => (chapterFilter === 'all' ? true : q.chapterKey === chapterFilter));
-  }, [subTab, activeWrongIds, masteredWrongIds, questionMap, chapterFilter]);
+  }, [subTab, subjectActiveWrongIds, subjectMasteredWrongIds, questionMap, chapterFilter]);
 
   const filteredFavorites = useMemo(() => {
-    return favList
+    return subjectFavList
       .filter((f) => (tagFilter === 'all' ? true : f.tags.includes(tagFilter)))
       .map((f) => ({ fav: f, q: questionMap.get(f.questionId)! }))
       .filter((item) => (chapterFilter === 'all' ? true : item.q.chapterKey === chapterFilter));
-  }, [favList, tagFilter, chapterFilter, questionMap]);
+  }, [subjectFavList, tagFilter, chapterFilter, questionMap]);
 
   const handleAddTag = (e: React.FormEvent) => {
     e.preventDefault();
@@ -112,40 +138,46 @@ export const ReviewPage: React.FC = () => {
         )}
       </div>
 
-      {/* 顶部三页签切换 */}
-      <div className="inline-flex p-1 rounded-2xl bg-[var(--surface)] border border-[var(--border)]">
+      {/* 顶部三页签等宽分段控件（适配手机窄屏不溢出） */}
+      <div className="grid grid-cols-3 gap-1 w-full sm:w-auto sm:inline-grid p-1 rounded-2xl bg-[var(--surface)] border border-[var(--border)]">
         <button
           onClick={() => setSubTab('wrong')}
-          className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-[13.5px] font-medium transition-colors cursor-pointer ${
+          className={`flex items-center justify-center gap-1.5 px-2.5 sm:px-4 py-2 rounded-xl text-[12.5px] sm:text-[13.5px] font-medium transition-colors cursor-pointer whitespace-nowrap ${
             subTab === 'wrong'
               ? 'bg-[var(--danger-soft)] text-[var(--danger)]'
               : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
           }`}
         >
-          <AlertTriangle className="w-4 h-4" />
-          <span>待攻克错题 ({activeWrongIds.length})</span>
+          <AlertTriangle className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+          <span className="sm:hidden">待攻克</span>
+          <span className="hidden sm:inline">待攻克错题</span>
+          <span className="text-[11px] opacity-85 tabular-nums">({subjectActiveWrongIds.length})</span>
         </button>
         <button
           onClick={() => setSubTab('mastered')}
-          className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-[13.5px] font-medium transition-colors cursor-pointer ${
+          className={`flex items-center justify-center gap-1.5 px-2.5 sm:px-4 py-2 rounded-xl text-[12.5px] sm:text-[13.5px] font-medium transition-colors cursor-pointer whitespace-nowrap ${
             subTab === 'mastered'
               ? 'bg-[var(--brand-soft)] text-[var(--brand)]'
               : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
           }`}
         >
-          <Scissors className="w-4 h-4" />
-          <span>已斩错题 ({masteredWrongIds.length})</span>
+          <Scissors className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+          <span className="sm:hidden">已斩题</span>
+          <span className="hidden sm:inline">已斩错题</span>
+          <span className="text-[11px] opacity-85 tabular-nums">({subjectMasteredWrongIds.length})</span>
         </button>
         <button
           onClick={() => setSubTab('favorites')}
-          className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-[13.5px] font-medium transition-colors cursor-pointer ${
+          className={`flex items-center justify-center gap-1.5 px-2.5 sm:px-4 py-2 rounded-xl text-[12.5px] sm:text-[13.5px] font-medium transition-colors cursor-pointer whitespace-nowrap ${
             subTab === 'favorites'
               ? 'bg-[var(--amber-soft)] text-[var(--amber)]'
               : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
           }`}
         >
-          <Star className="w-4 h-4" />
-          <span>收藏与标签 ({favList.length})</span>
+          <Star className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+          <span className="sm:hidden">收藏夹</span>
+          <span className="hidden sm:inline">收藏与标签</span>
+          <span className="text-[11px] opacity-85 tabular-nums">({subjectFavList.length})</span>
         </button>
       </div>
 

@@ -9,7 +9,7 @@ import {
   Palette,
   User,
   Flame,
-  Snowflake,
+  Sparkles,
 } from 'lucide-react';
 import type { NavTab } from '../types/quiz';
 import { BrandLogo } from './BrandLogo';
@@ -19,8 +19,8 @@ import type { ThemeMeta } from '../hooks/useTheme';
 interface AppShellProps {
   currentTheme: ThemeMeta;
   onCycleTheme: () => void;
-  snowEnabled: boolean;
-  onToggleSnow: () => void;
+  fxEnabled: boolean;
+  onToggleFx: () => void;
   onLogoEasterEgg: () => void;
   children: React.ReactNode;
 }
@@ -45,8 +45,8 @@ const MOBILE_ITEMS: Array<{ id: NavTab; label: string; icon: React.FC<{ classNam
 export const AppShell: React.FC<AppShellProps> = ({
   currentTheme,
   onCycleTheme,
-  snowEnabled,
-  onToggleSnow,
+  fxEnabled,
+  onToggleFx,
   onLogoEasterEgg,
   children,
 }) => {
@@ -60,7 +60,7 @@ export const AppShell: React.FC<AppShellProps> = ({
           <div className="px-2">
             <BrandLogo
               size="md"
-              subtitle="14套皮肤 · 平安夜彩蛋版"
+              subtitle="16套皮肤 · 2027元旦版"
               onSecretEasterEgg={onLogoEasterEgg}
             />
           </div>
@@ -107,12 +107,12 @@ export const AppShell: React.FC<AppShellProps> = ({
           </nav>
         </div>
 
-        {/* 底部今日轻卡片 + 一键换肤 & 飘雪开关 */}
+        {/* 底部今日轻卡片 + 一键换肤 & 星光飘落开关 */}
         <div className="space-y-2.5 pt-4 border-t border-[var(--border)]">
           <div className="px-3.5 py-3 rounded-2xl bg-[var(--bg)] border border-[var(--border)] flex items-center justify-between">
             <div>
               <div className="text-[11.5px] text-[var(--text-muted)]">今日已刷</div>
-              <div className="text-[18px] font-semibold text-[var(--text-primary)] leading-tight mt-0.5">
+              <div className="text-[18px] font-semibold text-[var(--text-primary)] leading-tight mt-0.5 tabular-nums">
                 {todayCount} <span className="text-[12px] font-normal text-[var(--text-muted)]">题</span>
               </div>
             </div>
@@ -126,7 +126,7 @@ export const AppShell: React.FC<AppShellProps> = ({
             <button
               onClick={onCycleTheme}
               className="flex-1 min-w-0 flex items-center justify-between px-3 py-2.5 rounded-2xl border border-[var(--border)] hover:bg-[var(--bg-subtle)] text-[12.5px] text-[var(--text-secondary)] transition-colors cursor-pointer"
-              title="循环切换 14 套皮肤"
+              title="循环切换 16 套皮肤"
             >
               <span className="flex items-center gap-2 min-w-0">
                 <span
@@ -139,15 +139,15 @@ export const AppShell: React.FC<AppShellProps> = ({
             </button>
 
             <button
-              onClick={onToggleSnow}
+              onClick={onToggleFx}
               className={`p-2.5 rounded-2xl border transition-colors cursor-pointer ${
-                snowEnabled
+                fxEnabled
                   ? 'bg-[var(--brand-soft)] border-[var(--brand-border)] text-[var(--brand)]'
                   : 'border-[var(--border)] text-[var(--text-muted)] hover:bg-[var(--bg-subtle)]'
               }`}
-              title={snowEnabled ? '关闭圣诞飘雪' : '开启圣诞飘雪'}
+              title={fxEnabled ? '关闭元旦金箔星光飘落' : '开启元旦金箔星光飘落'}
             >
-              <Snowflake className="w-4 h-4" />
+              <Sparkles className="w-4 h-4" />
             </button>
           </div>
         </div>
@@ -157,21 +157,21 @@ export const AppShell: React.FC<AppShellProps> = ({
       <header className="md:hidden sticky top-0 z-30 safe-top bg-[var(--bg)]/86 backdrop-blur-lg border-b border-[var(--border)]/80 px-4 py-2.5 flex items-center justify-between">
         <BrandLogo
           size="sm"
-          subtitle="双科目 · 14套皮肤"
+          subtitle="双科目 · 16套皮肤"
           onSecretEasterEgg={onLogoEasterEgg}
         />
         <div className="flex items-center gap-1.5">
           <button
-            onClick={onToggleSnow}
+            onClick={onToggleFx}
             className={`p-2 rounded-xl border transition-colors ${
-              snowEnabled
+              fxEnabled
                 ? 'bg-[var(--brand-soft)] border-[var(--brand-border)] text-[var(--brand)]'
                 : 'bg-[var(--surface)] border-[var(--border)] text-[var(--text-muted)]'
             }`}
-            aria-label="切换飘雪"
-            title="飘雪特效开关"
+            aria-label="切换星光飘落"
+            title="星光飘落特效开关"
           >
-            <Snowflake className="w-4 h-4" />
+            <Sparkles className="w-4 h-4" />
           </button>
           <button
             onClick={() => setActiveTab('download')}
@@ -196,14 +196,14 @@ export const AppShell: React.FC<AppShellProps> = ({
         </div>
       </header>
 
-      {/* 主内容区（留出悬浮底栏呼吸空间） */}
+      {/* 主内容区 */}
       <main className="flex-1 min-w-0 pb-28 md:pb-10">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-10 py-5 sm:py-8">
           {children}
         </div>
       </main>
 
-      {/* 手机端升级：悬浮微磨砂圆角岛（Floating Glass Dock） */}
+      {/* 手机端悬浮微磨砂圆角岛 */}
       <div className="md:hidden fixed bottom-0 inset-x-0 z-40 pointer-events-none px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <nav
           className="pointer-events-auto max-w-md mx-auto rounded-[26px] bg-[var(--surface)]/86 backdrop-blur-xl border border-[var(--border)]/90 px-2.5 py-1.5"
@@ -214,7 +214,11 @@ export const AppShell: React.FC<AppShellProps> = ({
               const Icon = item.icon;
               const active =
                 activeTab === item.id ||
-                (item.id === 'me' && (activeTab === 'exam' || activeTab === 'bank' || activeTab === 'download'));
+                (item.id === 'me' &&
+                  (activeTab === 'exam' ||
+                    activeTab === 'bank' ||
+                    activeTab === 'download' ||
+                    activeTab === 'admin'));
               return (
                 <button
                   key={item.id}

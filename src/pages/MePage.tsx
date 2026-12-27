@@ -10,7 +10,6 @@ import {
   ChevronRight,
   Check,
   Target,
-  Snowflake,
   Sparkles,
   Gift,
   BarChart3,
@@ -24,20 +23,20 @@ interface MePageProps {
   themes: ThemeMeta[];
   themeId: ThemeId;
   onSelectTheme: (id: ThemeId) => void;
-  snowEnabled: boolean;
-  onToggleSnow: () => void;
-  xmasBadgeUnlocked: boolean;
-  onOpenXmasEgg: () => void;
+  fxEnabled: boolean;
+  onToggleFx: () => void;
+  newYearBadgeUnlocked: boolean;
+  onOpenNewYearEgg: () => void;
 }
 
 export const MePage: React.FC<MePageProps> = ({
   themes,
   themeId,
   onSelectTheme,
-  snowEnabled,
-  onToggleSnow,
-  xmasBadgeUnlocked,
-  onOpenXmasEgg,
+  fxEnabled,
+  onToggleFx,
+  newYearBadgeUnlocked,
+  onOpenNewYearEgg,
 }) => {
   const {
     allQuestions,
@@ -73,17 +72,35 @@ export const MePage: React.FC<MePageProps> = ({
                 : 'border-[var(--border)] bg-[var(--bg)]/60 hover:border-[var(--border-strong)]'
             }`}
           >
+            {/* 预览色卡：元旦限定专属金丝描边 + 顶部流光细条 */}
             <div
-              className="h-11 rounded-xl border border-black/8 p-2 flex items-end justify-between mb-2"
-              style={{ backgroundColor: t.bgPreview }}
+              className="relative h-12 rounded-xl p-2 flex items-end justify-between mb-2 overflow-hidden border"
+              style={{
+                backgroundColor: t.bgPreview,
+                borderColor: t.edgePreview || 'rgba(0,0,0,0.08)',
+              }}
             >
+              {t.isFestive && (
+                <div
+                  className="pointer-events-none absolute top-0 left-2 right-2 h-[2px] rounded-full opacity-90"
+                  style={{
+                    background: `linear-gradient(90deg, transparent, ${t.edgePreview || t.accentPreview}, transparent)`,
+                  }}
+                />
+              )}
               <div className="flex items-center gap-1">
                 <span className="w-4 h-4 rounded-full shadow-xs" style={{ backgroundColor: t.accentPreview }} />
                 <span className="w-4 h-4 rounded-full border border-black/5" style={{ backgroundColor: t.softPreview }} />
               </div>
               {t.isFestive ? (
-                <span className="text-[10px] px-1.5 py-0.5 rounded bg-black/15 text-white font-medium">
-                  🎄 限定
+                <span
+                  className={`text-[10px] px-1.5 py-0.5 rounded font-semibold ${
+                    t.isDark
+                      ? 'bg-[#EBB95F] text-[#1A1612]'
+                      : 'bg-[#B83B3A] text-white'
+                  }`}
+                >
+                  元旦限定
                 </span>
               ) : t.isDark ? (
                 <span className="text-[9.5px] px-1.5 py-0.5 rounded bg-white/15 text-white/85">护眼夜</span>
@@ -138,21 +155,21 @@ export const MePage: React.FC<MePageProps> = ({
         <div className="relative space-y-2">
           <BrandLogo size="lg" subtitle="把难啃的医学知识，温柔刷进记忆里" />
           <div className="flex flex-wrap items-center gap-2 pt-0.5">
-            {xmasBadgeUnlocked ? (
+            {newYearBadgeUnlocked ? (
               <button
-                onClick={onOpenXmasEgg}
+                onClick={onOpenNewYearEgg}
                 className="option-press inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--amber-soft)] border border-[var(--amber-border)] text-[var(--amber)] text-[12px] font-semibold cursor-pointer"
               >
                 <Sparkles className="w-3.5 h-3.5" />
-                <span>已解锁：平安夜刷题锦鲤 🎄</span>
+                <span>已解锁：2027 新岁锦鲤 🏮</span>
               </button>
             ) : (
               <button
-                onClick={onOpenXmasEgg}
+                onClick={onOpenNewYearEgg}
                 className="option-press inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--brand-soft)] border border-[var(--brand-border)] text-[var(--brand)] text-[12px] font-medium cursor-pointer"
               >
                 <Gift className="w-3.5 h-3.5" />
-                <span>拆开平安夜圣诞盲盒解锁限定徽章</span>
+                <span>拆开 2027 元旦盲盒解锁限定徽章</span>
               </button>
             )}
           </div>
@@ -178,7 +195,7 @@ export const MePage: React.FC<MePageProps> = ({
         </div>
       </section>
 
-      {/* 14 套护眼皮肤分类画廊 */}
+      {/* 16 套护眼皮肤分类画廊 */}
       <section className="paper-card p-5 sm:p-6 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
@@ -186,21 +203,23 @@ export const MePage: React.FC<MePageProps> = ({
             <h2 className="text-[16px] font-semibold">主题皮肤画廊（共 {themes.length} 套）</h2>
           </div>
           <button
-            onClick={onToggleSnow}
+            onClick={onToggleFx}
             className={`option-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[12.5px] font-medium border cursor-pointer ${
-              snowEnabled
+              fxEnabled
                 ? 'bg-[var(--brand-soft)] border-[var(--brand-border)] text-[var(--brand)]'
                 : 'bg-[var(--bg)] border-[var(--border)] text-[var(--text-secondary)]'
             }`}
           >
-            <Snowflake className="w-3.5 h-3.5" />
-            <span>{snowEnabled ? '圣诞飘雪：已开启' : '开启圣诞飘雪'}</span>
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>{fxEnabled ? '元旦星光飘落：已开启' : '开启元旦星光飘落'}</span>
           </button>
         </div>
 
         <div className="space-y-4">
           <div className="space-y-2">
-            <div className="text-[12px] font-semibold text-[var(--amber)]">🎄 平安夜 / 圣诞限定（{festiveThemes.length} 套）</div>
+            <div className="text-[12px] font-semibold text-[var(--amber)]">
+              🏮 2027 元旦限定 · 鎏金典藏（{festiveThemes.length} 套）
+            </div>
             {renderThemeGrid(festiveThemes)}
           </div>
 
